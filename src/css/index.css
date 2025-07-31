@@ -1,0 +1,215 @@
+@import url("https://cdn.jsdelivr.net/gh/vsalvino/computer-modern@main/fonts/serif.css");
+@import url("https://cdn.jsdelivr.net/gh/vsalvino/computer-modern@main/fonts/typewriter.css");
+@import url("https://cdn.jsdelivr.net/gh/vsalvino/computer-modern@main/fonts/concrete.css");
+:root{
+    --color-emphasis: #4fc3f7;     /* Celeste vibrante para botones/enlaces */
+    --color-emphasis2: #0288d1;    /* Celeste profundo para hover o títulos */
+
+    --color-dark: #ffffff;         /* Fondo principal blanco */
+    --color-dark2: #f2faff;        /* Fondo secundario suave (secciones) */
+    --color-dark3: #e6f4fb;        /* Acento sutil (tarjetas, inputs) */
+
+    --color-font: #1a1a1a;         /* Texto principal negro suave */
+    --color-font2: #2e3c42;        /* Títulos o texto destacado */
+    --color-font3: #5f6c77;        /* Texto secundario / descripciones */
+	font-family: "Computer Modern Typewriter", -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+	'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+body{
+	margin:0;
+	background-color:var(--color-dark);
+	color: var(--color-font);
+}
+a{
+	text-decoration: none;
+	color: var(--color-emphasis2);
+}
+h1,h2,h3,h4{
+	color: var(--color-font2);
+}
+input,
+textarea {
+	background-color: var(--color-dark2);
+	color: var(--color-font3);
+	border: 1px solid var(--color-emphasis);
+}
+
+button, input[type=submit] {
+	background-color: var(--color-emphasis);
+	color: var(--color-dark3);
+	border: 1px solid var(--color-emphasis);
+}
+button:hover, input[type=submit]:hover{
+	background: var(--color-emphasis2);
+	border-color: var(--color-emphasis2);
+	color: var(--color-dark2);
+}
+
+form{
+	background: var(--color-dark2);
+	display: grid;
+	padding: 30px;
+	margin: 30px auto;
+	width: fit-content;
+}
+form>input{
+	width: auto;
+	height: 30px;
+	margin: 10px auto 10px auto;
+}
+.content{
+	margin: 10px;
+}
+.social{
+	display: flex;
+	justify-content: space-evenly;
+	margin: 20px auto;
+	align-items: center;
+}
+.footer{
+	justify-content: center;
+}
+.footer>*{
+	margin-top: 10px;
+}
+
+
+
+/* Contenedor principal */
+.article-container {
+	margin: 20px auto;
+	padding: 20px;
+	background-color: var(--color-dark3);
+	max-width: 900px;
+	border-radius: 8px;
+	box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Título del artículo */
+.title {
+	font-size: 2.5em;
+	color: var(--color-font2);
+	text-align: center;
+	margin-bottom: 10px;
+}
+
+/* Autor del artículo */
+.author {
+	font-size: 1.2em;
+	color: var(--color-font3);
+	text-align: center;
+	margin-bottom: 20px;
+}
+
+.author span {
+	font-weight: bold;
+}
+
+
+/* Contenedor de botones de compartir */
+.share-buttons {
+	display: flex;
+	justify-content: space-around;
+	margin-top: 20px;
+	flex-wrap: wrap;
+}
+
+/* Enlaces de compartir */
+.share-link {
+	display: inline-block;
+	background-color: var(--color-emphasis);
+	color: var(--color-dark3);
+	padding: 7px 20px;
+	border-radius: 4px;
+	text-align: center;
+	width: fit-content;
+	font-size: 0.9em;
+	font-weight: bold;
+	margin: 10px;
+	transition: background-color 0.3s, transform 0.2s;
+}
+
+.share-link:hover {
+	background-color: var(--color-emphasis2);
+	transform: translateY(-3px);
+}
+
+/* Artículos relacionados */
+
+.related-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+  justify-content: space-evenly; /* Centrar tarjetas */
+}
+
+.relatedCard {
+  width: 160px; /* Reducir tamaño de las tarjetas */
+  padding: 12px;
+  background-color: var(--color-dark2); /* Color de fondo de las tarjetas */
+  border-radius: 8px; /* Bordes redondeados */
+  color: var(--color-font3); /* Color de texto */
+  font-size: 0.9em; /* Reducir tamaño de fuente */
+  cursor: pointer;
+  border: 1px solid var(--color-dark3); /* Borde con color oscuro */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Sombra para las tarjetas */
+  transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s ease-in-out;
+  margin:inherit;
+}
+
+.relatedCard h4 {
+  font-size: 1.1em;
+  font-weight: bold;
+  color: var(--color-font); /* Título con color claro */
+  margin-bottom: 8px;
+}
+
+.relatedCard p {
+  font-size: 0.9em;
+  color: var(--color-font3); /* Descripción con color claro */
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.relatedCard:hover {
+  background-color: var(--color-dark3); /* Fondo oscuro al hacer hover */
+  transform: translateX(5px);
+  color: var(--color-emphasis); /* Texto con color énfasis */
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15); /* Sombra más intensa al hacer hover */
+}
+
+.relatedCard:last-child {
+  border-bottom: none;
+}
+
+.card-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+
+
+
+
+.info{
+	margin:auto;
+	width: fit-content;
+	color: var(--color-font3);
+	font-size: 0.8em;
+	display: flex;
+}
+.info span{
+	margin-right: 10px;
+	margin-left: 10px;
+}
+.info .separator{
+	color: var(--color-emphasis);
+}
+
+
+.loader{
+	width: 10%;
+}
