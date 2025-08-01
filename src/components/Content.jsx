@@ -5,7 +5,7 @@ import { Rel } from './cards'
 import gfm from 'remark-gfm'
 import "../css/md.css"
 import useFetch from './utils/useFetch';
-
+import Ad from './Ads';
 export default function Content(props) {
 	const { data: article, error, loading } = useFetch(`art/${props.enlace}`);
 
@@ -47,6 +47,7 @@ export default function Content(props) {
 	if (article) {
 		return (
 			<div className="content">
+				<Ad></Ad>
 				{generate()}
 				<Head {...article} />
 			</div>

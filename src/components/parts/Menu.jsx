@@ -13,8 +13,12 @@ export default class Menu extends React.Component {
 					</span>
 				</div>
 				<div className='logo-container'>
-					<img src={logo} alt="logo" width="60px" className='logo-image' />
-					<h1 className="logo-title">InfoCamiri</h1>
+					<a href="/">
+						<img src={logo} alt="logo" width="60px" className='logo-image' />
+					</a>
+					<a href="/">
+						<h1 className="logo-title">InfoCamiri</h1>
+					</a>
 				</div>
 			</div>
 		)

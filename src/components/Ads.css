@@ -1,0 +1,101 @@
+.ad-label {
+	background-color: var(--color-dark2);
+	color: var(--color-font3);
+	padding: 0.5rem 1rem;
+	font-size: 0.7rem;
+	border-radius: 0 0 8px 0;}
+
+.ad-container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    background-color: var(--color-dark3);
+    border-radius: 12px;
+    box-shadow: 0 10px 12px rgba(0, 0, 0, 0.1);
+    padding: 3rem;
+    margin: 1rem auto;
+    gap: 1rem;
+    max-width: 800px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+	width: max-content;
+
+}
+.ad-container:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.ad-container img {
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+/* Prioridad 1: grande, con imagen e info al lado */
+.ad-prio-1 {
+    flex-direction: row;
+    color: var(--color-font3);
+}
+.ad-prio-1 img {
+    width: 180px;
+}
+.ad-prio-1 .ad-info {
+    flex: 1;
+}
+.ad-prio-1 .ad-title {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 0.4rem;
+}
+.ad-prio-1 .ad-desc {
+    font-size: 0.95rem;
+}
+
+/* Prioridad 2: solo imagen */
+.ad-prio-2 {
+    padding: 0;
+    box-shadow: none;
+    background: none;
+}
+.ad-prio-2 img {
+    width: 200px;
+    border-radius: 10px;
+    height: auto;
+}
+
+/* Prioridad 3: imagen pequeña y descripción */
+.ad-prio-3 {
+    flex-direction: row;
+}
+.ad-prio-3 img {
+    width: 60px;
+    height: 60px;
+}
+.ad-prio-3 .ad-info {
+    flex: 1;
+}
+.ad-prio-3 .ad-title {
+    font-size: 1rem;
+    font-weight: bold;
+    margin-bottom: 0.2rem;
+}
+.ad-prio-3 .ad-desc {
+    font-size: 0.85rem;
+}
+}
+
+/* Prioridad 3: CINTA */
+.ad-3 .ad-banner {
+    background: #fffae6;
+    padding: 0.5rem 1rem;
+    text-align: center;
+    font-weight: bold;
+    border-left: 5px solid #f4b400;
+    border-radius: 4px;
+    animation: pulse 3s infinite;
+}
+@keyframes pulse {
+    0%, 100% { background-color: #fffae6; }
+    50% { background-color: #fff2cc; }
+}

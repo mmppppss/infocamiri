@@ -30,7 +30,6 @@ export default class App extends React.Component {
 			return (<Content enlace={this.state.route} />)
 		} else {
 			return (<div className="content">
-				<Loader />
 				<Card/>
 				<Rel />
 			</div>)

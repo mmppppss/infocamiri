@@ -9,11 +9,14 @@ export default function Card() {
 
 		<a href={`/${data.enlace}`} className="noticia-principal-link">
 			<article className="noticia-principal">
-				<h1>{data.titulo}</h1>
-				<p className="meta">
-					{data.fecha} • {data.categoria} • por {data.author}
-				</p>
-				<p className="des">{data.descripcion}</p>
+				{data.img ? <img src={`/${data.img}`} alt="" /> : null}
+				<div>
+					<h1>{data.titulo}</h1>
+					<p className="meta">
+						{data.fecha} • {data.categoria} • por {data.author}
+					</p>
+					<p className="des">{data.descripcion}</p>
+				</div>
 			</article>
 		</a>
 	);
