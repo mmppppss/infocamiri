@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks'
-const api = import.meta.env.VITE_API_URL;
+const api = import.meta.env.VITE_APP_API_URL;
 export default function Login() {
 	const [username, setUsername] = useState('')
 	const [password, setPassword] = useState('')
@@ -10,7 +10,7 @@ export default function Login() {
 		e.preventDefault()
 		setLoading(true)
 		setError(null)
-
+		console.log(username, password)
 		try {
 			const res = await fetch(`${api}/login`, {
 				method: 'POST',

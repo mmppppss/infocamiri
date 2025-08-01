@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'preact/hooks';
 import ReactMarkdown from 'react-markdown';
 import './md.css'
-const api =  import.meta.env.VITE_API_URL;
+const api = import.meta.env.VITE_APP_API_URL;
 export  function CreateArticle({ articleId }) {
 	const [formData, setFormData] = useState({
 		titulo: '',
