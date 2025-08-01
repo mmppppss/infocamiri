@@ -1,6 +1,6 @@
 import React from 'react'
 import logo from '/logomain.png'
-import '../css/menu.css'
+import './css/menu.css'
 export default class Menu extends React.Component {
 	render() {
 		return (

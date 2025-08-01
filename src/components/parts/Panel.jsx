@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import Search from './search'
-import '../css/panel.css'
+import Search from './Search'
+import './css/panel.css'
 const api = import.meta.env.VITE_APP_API_URL;
 
 export default function Panel() {
