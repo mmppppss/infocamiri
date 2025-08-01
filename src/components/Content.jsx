@@ -47,9 +47,9 @@ export default function Content(props) {
 	if (article) {
 		return (
 			<div className="content">
-				<Ad></Ad>
 				{generate()}
 				<Head {...article} />
+				<Ad></Ad>
 			</div>
 		)
 	}
