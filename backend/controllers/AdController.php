@@ -23,9 +23,11 @@ class AdController {
         $titulo = $data['titulo'] ?? '';
         $imagen = $data['imagen'] ?? '';
         $enlace = $data['enlace'] ?? '';
-        $ubicacion = $data['ubicacion'] ?? '';
-        $id = $this->model->create($titulo, $imagen, $enlace, $ubicacion);
-        echo json_encode(["status" => "success", "id" => $id]);
+		$ubicacion = $data['ubicacion'] ?? '';
+		$descripcion = $data['descripcion'] ?? '';
+		$prioridad = $data['prioridad'] ?? '';
+        $id = $this->model->create($titulo, $imagen, $enlace, $ubicacion, $descripcion, $prioridad);
+        echo json_encode(["status" => "success"]);
     }
 
     public function delete($id) {

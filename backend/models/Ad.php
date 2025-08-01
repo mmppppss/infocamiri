@@ -33,23 +33,20 @@ class Ad {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function create($titulo, $imagen, $enlace, $posicion, $fecha_inicio, $fecha_fin, $prioridad) {
-        $query = "INSERT INTO anuncios (titulo, imagen, enlace, ubicacion, activo, fecha_inicio, fecha_fin, prioridad)
-                  VALUES (:titulo, :imagen, :enlace, :posicion, TRUE, :fecha_inicio, :fecha_fin, :prioridad)";
+    public function create($titulo, $imagen, $enlace, $posicion, $descripcion,  $prioridad) {
+        $query = "INSERT INTO anuncios (titulo, imagen, enlace, ubicacion, activo, fecha_inicio, fecha_fin, prioridad, descripcion)
+                  VALUES (:titulo, :imagen, :enlace, :posicion, TRUE, now(), DATE_ADD(NOW(), INTERVAL 30 DAY), :prioridad, :descripcion)";
         $stmt = $this->db->prepare($query);
         $stmt->bindParam(':titulo', $titulo);
         $stmt->bindParam(':imagen', $imagen);
         $stmt->bindParam(':enlace', $enlace);
-        $stmt->bindParam(':posicion', $posicion);
-        $stmt->bindParam(':fecha_inicio', $fecha_inicio);
-        $stmt->bindParam(':fecha_fin', $fecha_fin);
+		$stmt->bindParam(':posicion', $posicion);
+		$stmt->bindParam(':descripcion', $descripcion);
         $stmt->bindParam(':prioridad', $prioridad);
 
         try {
-            $stmt->execute();
-            echo json_encode(["status" => "success", "message" => "Anuncio creado"]);
+            return $stmt->execute();
         } catch (PDOException $e) {
-            http_response_code(500);
             echo json_encode(["status" => "error", "message" => "Error al crear anuncio: " . $e->getMessage()]);
         }
     }
@@ -88,12 +85,7 @@ class Ad {
         $query = "DELETE FROM anuncios WHERE id = :id";
         $stmt = $this->db->prepare($query);
         $stmt->bindParam(":id", $id);
-        $stmt->execute();
-        if($stmt->rowCount() > 0) {
-            echo json_encode(["status" => "success", "message" => "Anuncio eliminado"]);
-        } else {
-            echo json_encode(["status" => "error", "message" => "Anuncio no encontrado"]);
-        }
+    	return $stmt->execute();
 	}
 
 

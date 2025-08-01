@@ -22,7 +22,7 @@ if ($uri === '/login' && $method === 'POST') {
 
     $auth = new AuthController();
     $response = $auth->login($username, $password);
-
+	
     echo json_encode($response);
     exit;
 }
@@ -87,6 +87,7 @@ if ($uri === '/art/create' && $method === 'POST') {
 
 
 if (preg_match('#^/art/update/(\d+)$#', $uri, $matches) && $method === 'POST') {
+	requireAuth();
     $id = $matches[1];
     $articleController->update($id);
     exit;
