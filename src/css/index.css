@@ -19,7 +19,7 @@
 }
 body{
 	margin:0;
-	background-color:var(--color-dark);
+	background-color:var(--color-dark2);
 	color: var(--color-font);
 }
 a{
@@ -138,4 +138,9 @@ form>input{
 
 .loader{
 	width: 10%;
+}
+.info{
+	text-align: center;
+	font-size: 0.8em;
+	color: var(--color-font3);
 }

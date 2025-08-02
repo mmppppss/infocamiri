@@ -1,5 +1,5 @@
 .menu {
-    background-color: var(--color-dark2);
+    background-color: var(--color-dark3);
     display: flex;
     align-items: center;
     padding: 10px 16px;
@@ -62,7 +62,7 @@
 }
 
 .logo-title {
-	font-size: 2.5rem;
+	font-size: 2rem;
 	color: var(--color-font);
 	font-family: "Computer Modern Typewriter", monospace;
 	letter-spacing: 1px;

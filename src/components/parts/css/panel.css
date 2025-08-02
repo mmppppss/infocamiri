@@ -8,7 +8,7 @@
 	border-right: solid 2px var(--color-dark3);
 	z-index:2;
 	margin-top: -100px;
-	padding-top: 130px;
+	padding-top: 60px;
 }
 .panelOpen {
 	display: block;

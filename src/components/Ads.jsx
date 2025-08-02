@@ -5,7 +5,8 @@ export default function Ad() {
 	if (loading) return
 	const content = (
 		<a href={data.enlace} className={`ad ad-container ad-prio-${data.prioridad}`} target="_blank" rel="noopener noreferrer">
-			<div><span className="ad-label">PUBLICIDAD</span>
+			<span className="ad-label">PUBLICIDAD</span>
+			<div>
 				{data.prioridad === 1 && (
 					<div className="ad-big">
 						{data.imagen && <img src={`/${data.imagen}`} alt={data.titulo} />}

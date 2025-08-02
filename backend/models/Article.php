@@ -1,24 +1,28 @@
 <?php
-class Article {
-    private $db;
+class Article
+{
+	private $db;
 
-    public function __construct($db) {
-        $this->db = $db;
-    }
+	public function __construct($db)
+	{
+		$this->db = $db;
+	}
 
-    public function getAll() {
-        $query = "SELECT articulos.*, users.username AS author FROM articulos LEFT JOIN users ON articulos.autor_id = users.id ORDER BY id DESC";
-        $stmt = $this->db->query($query);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+	public function getAll()
+	{
+		$query = "SELECT articulos.*, users.username AS author FROM articulos LEFT JOIN users ON articulos.autor_id = users.id ORDER BY id DESC";
+		$stmt = $this->db->query($query);
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
 
-    public function getByLink($link, $countView = true) {
-        $query = "SELECT articulos.*, users.username AS author FROM articulos LEFT JOIN users ON articulos.autor_id = users.id WHERE enlace = :link LIMIT 1";
-        $stmt = $this->db->prepare($query);
-        $stmt->bindParam(':link', $link);
+	public function getByLink($link, $countView = true)
+	{
+		$query = "SELECT articulos.*, users.username AS author FROM articulos LEFT JOIN users ON articulos.autor_id = users.id WHERE enlace = :link LIMIT 1";
+		$stmt = $this->db->prepare($query);
+		$stmt->bindParam(':link', $link);
 		$stmt->execute();
-        $results = $stmt->fetch(PDO::FETCH_ASSOC);
-		if($results && $countView){
+		$results = $stmt->fetch(PDO::FETCH_ASSOC);
+		if ($results && $countView) {
 			$upQuery = "UPDATE articulos SET vistas = vistas + 1 WHERE enlace = :link";
 			$upstmt = $this->db->prepare($upQuery);
 			$upstmt->bindParam(':link', $link);
@@ -27,22 +31,25 @@ class Article {
 		return $results;
 	}
 
-    public function getById($id) {
-        $query = "SELECT articulos.*, users.username AS author FROM articulos LEFT JOIN users ON articulos.autor_id = users.id WHERE articulos.id = :id LIMIT 1";
-        $stmt = $this->db->prepare($query);
-        $stmt->bindParam(':id', $id);
-        $stmt->execute();
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+	public function getById($id)
+	{
+		$query = "SELECT articulos.*, users.username AS author FROM articulos LEFT JOIN users ON articulos.autor_id = users.id WHERE articulos.id = :id LIMIT 1";
+		$stmt = $this->db->prepare($query);
+		$stmt->bindParam(':id', $id);
+		$stmt->execute();
+		return $stmt->fetch(PDO::FETCH_ASSOC);
 	}
 
-	public function getByLast() {
-        $query = "SELECT articulos.*, users.username AS author FROM articulos LEFT JOIN users ON articulos.autor_id = users.id ORDER BY fecha DESC LIMIT 1;";
-        $stmt = $this->db->prepare($query);
-        $stmt->execute();
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+	public function getByLast()
+	{
+		$query = "SELECT articulos.*, users.username AS author FROM articulos LEFT JOIN users ON articulos.autor_id = users.id ORDER BY fecha DESC LIMIT 1;";
+		$stmt = $this->db->prepare($query);
+		$stmt->execute();
+		return $stmt->fetch(PDO::FETCH_ASSOC);
 	}
 
-	public function getRelated($link) {
+	public function getRelated($link)
+	{
 		$art = $this->getByLink($link, false);
 
 		$query = "SELECT titulo, enlace, descripcion, img
@@ -66,8 +73,24 @@ class Article {
 		return $results;
 	}
 
+	public function getSearch($search)
+	{
+		$stmt = $this->db->prepare("
+			SELECT * FROM articulos 
+				WHERE titulo LIKE :q 
+	   				OR contenido LIKE :q 
+	   				OR descripcion LIKE :q 
+			ORDER BY fecha DESC
+		");
+		$stmt->execute(['q' => '%' . $search . '%']);
+		$resultados = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-	public function create($title, $content, $link,$category, $description){
+		return $resultados;
+	}
+
+
+	public function create($title, $content, $link, $category, $description)
+	{
 		$query = "INSERT INTO articulos (titulo, autor_id, contenido, categoria ,enlace, descripcion) VALUES (:title, :author, :content, :categoria, :link, :description)";
 		$stmt = $this->db->prepare($query);
 		$stmt->bindParam(":title", $title);
@@ -82,11 +105,12 @@ class Article {
 			echo json_encode(["status" => "success", "message" => "Artículo creado"]);
 		} catch (PDOException $e) {
 			http_response_code(500);
-			echo json_encode(["status" => "error", "message" => "Error al crear artículo".$e]);
+			echo json_encode(["status" => "error", "message" => "Error al crear artículo" . $e]);
 		}
 	}
 
-	public function update($id, $title, $content, $link, $category, $description) {
+	public function update($id, $title, $content, $link, $category, $description)
+	{
 		$query = "UPDATE articulos SET titulo = :title, autor_id = :author, contenido = :content, categoria = :category, enlace = :link, descripcion = :description WHERE id = :id";
 		$stmt = $this->db->prepare($query);
 		$stmt->bindParam(":title", $title);
@@ -97,7 +121,7 @@ class Article {
 		$stmt->bindParam(":description", $description);
 		$stmt->bindParam(":id", $id);
 		$stmt->execute();
-		if($stmt->rowCount() > 0) {
+		if ($stmt->rowCount() > 0) {
 			http_response_code(200);
 			echo json_encode(["status" => "success", "message" => "Artículo actualizado"]);
 		} else {
@@ -106,12 +130,13 @@ class Article {
 		}
 	}
 
-	public function delete($id) {
+	public function delete($id)
+	{
 		$query = "DELETE FROM articulos WHERE id = :id";
 		$stmt = $this->db->prepare($query);
 		$stmt->bindParam(":id", $id);
 		$stmt->execute();
-		if($stmt->rowCount() > 0) {
+		if ($stmt->rowCount() > 0) {
 			http_response_code(200);
 			echo json_encode(["status" => "success", "message" => "Artículo eliminado"]);
 		} else {
@@ -120,4 +145,3 @@ class Article {
 		}
 	}
 }
-?>

@@ -16,65 +16,70 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 
 if ($uri === '/login' && $method === 'POST') {
-    $input = json_decode(file_get_contents("php://input"), true);
-    $username = $input['username'] ?? '';
-    $password = $input['password'] ?? '';
+	$input = json_decode(file_get_contents("php://input"), true);
+	$username = $input['username'] ?? '';
+	$password = $input['password'] ?? '';
 
-    $auth = new AuthController();
-    $response = $auth->login($username, $password);
-	
-    echo json_encode($response);
-    exit;
+	$auth = new AuthController();
+	$response = $auth->login($username, $password);
+
+	echo json_encode($response);
+	exit;
 }
-if ($uri === '/is-auth' ){
-	if(requireAuth()){
+if ($uri === '/is-auth') {
+	if (requireAuth()) {
 		echo json_encode([
-			"status"=>"ok",
-			"message"=>":)"
+			"status" => "ok",
+			"message" => ":)"
 		]);
 	}
 	exit;
 }
 if ($uri === '/logout' && $method === 'POST') {
 	requireAuth();
-    echo json_encode($auth->logout());
-    exit;
+	echo json_encode($auth->logout());
+	exit;
 }
 
 if ($uri === '/arts' && $method === 'GET') {
 	$articleController->index();
-    exit;
+	exit;
 }
 
-if ($uri =='/art/' && $method === 'GET' && isset($_GET['enlace'])) {
-    $link = $_GET['enlace'];
+if ($uri == '/art/' && $method === 'GET' && isset($_GET['enlace'])) {
+	$link = $_GET['enlace'];
 	$articleController->show($link);
 	exit;
 }
-
-if ($uri =='/last' && $method === 'GET' && !isset($_GET['enlace'])) {
-	$articleController->last();
+if (preg_match('#^/art/search/([^/]+)$#', $uri, $matches) && $method === 'GET') {
+	$link = $matches[1];
+	$articleController->search($link);
 	exit;
 }
 
-if(preg_match('#^/art/([^/]+)$#', $uri, $matches) && $method === 'GET'){
+
+if (preg_match('#^/art/([^/]+)$#', $uri, $matches) && $method === 'GET') {
 	$link = $matches[1];
 	$articleController->show($link);
 	exit;
 }
 
 if (preg_match('#^/art/id/(\d+)$#', $uri, $matches) && $method === 'GET') {
-    $id = $matches[1]; 
-    $articleController->showById($id);
-    exit;
+	$id = $matches[1];
+	$articleController->showById($id);
+	exit;
 }
 
+if ($uri == '/last' && $method === 'GET' && !isset($_GET['enlace'])) {
+	$articleController->last();
+	exit;
+}
 
-if($uri === '/user/create' && $method === 'POST'){
+if ($uri === '/user/create' && $method === 'POST') {
 	requireAuth();
 	$input = json_decode(file_get_contents("php://input"), true);
-    $username = $input['username'] ?? '';
-    $password = $input['password'] ?? '';
+	$username = $input['username'] ?? '';
+	$password = $input['password'] ?? '';
 	$auth->register($username, $password);
 	exit;
 }
@@ -82,15 +87,15 @@ if($uri === '/user/create' && $method === 'POST'){
 if ($uri === '/art/create' && $method === 'POST') {
 	requireAuth();
 	$articleController->create();
-    exit;
+	exit;
 }
 
 
 if (preg_match('#^/art/update/(\d+)$#', $uri, $matches) && $method === 'POST') {
 	requireAuth();
-    $id = $matches[1];
-    $articleController->update($id);
-    exit;
+	$id = $matches[1];
+	$articleController->update($id);
+	exit;
 }
 
 if (preg_match('#^/art/delete/(\d+)$#', $uri, $matches) && $method === 'POST') {
@@ -100,25 +105,25 @@ if (preg_match('#^/art/delete/(\d+)$#', $uri, $matches) && $method === 'POST') {
 	exit;
 }
 if (preg_match('#^/art/rel/([^/]+)$#', $uri, $matches) && $method === 'GET') {
-    $id = $matches[1];
-    $articleController->related($id);
-    exit;
+	$id = $matches[1];
+	$articleController->related($id);
+	exit;
 }
-if($uri == '/imgs' && $method == 'GET'){
+if ($uri == '/imgs' && $method == 'GET') {
 	$folder = __DIR__ . '/../../media/';
 	$allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
-	$files = array_filter(scandir($folder), function($file) use ($folder, $allowedExtensions) {
+	$files = array_filter(scandir($folder), function ($file) use ($folder, $allowedExtensions) {
 		$path = $folder . $file;
 		$ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
 		return is_file($path) && in_array($ext, $allowedExtensions);
 	});
 
-	$result = array_map(function($file) use ($folder) {
+	$result = array_map(function ($file) use ($folder) {
 		return [
 			'nombre' => $file,
 			'ruta' => $folder . $file,
-			'url' => 'media/'.$file,
+			'url' => 'media/' . $file,
 			'tamano' => filesize($folder . $file)
 		];
 	}, $files);
@@ -128,7 +133,7 @@ if($uri == '/imgs' && $method == 'GET'){
 }
 
 
-if($uri == '/upload/img' && $method == 'POST'){
+if ($uri == '/upload/img' && $method == 'POST') {
 	$mediaDir = __DIR__ . '/../../media/';
 	if (!isset($_FILES['imagen']) || $_FILES['imagen']['error'] !== UPLOAD_ERR_OK) {
 		http_response_code(400);
@@ -152,7 +157,7 @@ if($uri == '/upload/img' && $method == 'POST'){
 		mkdir($mediaDir, 0755, true);
 	}
 
-	$ext = '.webp'; 
+	$ext = '.webp';
 	$filename = uniqid('img_', true) . $ext;
 	$targetPath = $mediaDir . $filename;
 
@@ -215,5 +220,5 @@ http_response_code(404);
 echo json_encode([
 	"status" => "error",
 	"message" => "Ruta no encontrada o petición no válida",
-	"uri" => $uri.$_GET["enlace"].$method
+	"uri" => $uri . $_GET["enlace"] . $method
 ]);

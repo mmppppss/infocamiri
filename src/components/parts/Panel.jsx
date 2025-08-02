@@ -50,7 +50,7 @@ export default function Panel() {
 	}
 	return (
 		<div className="panel" id="panel">
-			<Search />
+			<Search articulos={list} setArticulos={setList} />
 			<div className="tree" >
 				<ul>
 					<li><span>/</span></li>

@@ -20,7 +20,6 @@ export default function Dashboard() {
 
 	const eliminarArticulo = (id) => {
 		if (!confirm('¿Seguro que quieres eliminar este artículo?')) return;
-		console.log(id);
 		fetch(`${api}/art/delete/${id}`, {
 			method: 'POST',
 			headers: {
@@ -30,14 +29,12 @@ export default function Dashboard() {
 			credentials: 'include',
 		}).then(
 			(res) => {
-				data = res.json();
-				console.log(data);
+				alert("Articulo eliminado");
 				setArticulos(articulos.filter((art) => art.id !== id));
 				setToRender(0);
 			})
 			.catch((err) => console.error('Error al eliminar:', err));
 	};
-	console.log(articulos);
 
 	function EditArticle() {
 		if (articulo != null) {
@@ -85,7 +82,7 @@ export default function Dashboard() {
 		} else if (toRender === 3) {
 			return <AdForm />
 		} else if (toRender == 4) {
-			return <AdList setToRender={setToRender}/>
+			return <AdList setToRender={setToRender} />
 		}
 	}
 	return (

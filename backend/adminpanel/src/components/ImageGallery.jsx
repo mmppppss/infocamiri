@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
 const api = import.meta.env.VITE_APP_API_URL;
-export default function ImageGallery() {
+export default function ImageGallery({ handleImageSelect }) {
 	const [images, setImages] = useState([]);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState(null);
@@ -27,105 +27,57 @@ export default function ImageGallery() {
 	}, [isOpen]);
 
 	return (
+
 		<>
 			<button
+				type="button"
 				onClick={() => setIsOpen(true)}
-				className="btn-open-modal"
+				className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded shadow"
 			>
 				Ver imágenes
 			</button>
 
 			{isOpen && ended && (
-				<div className="modal-backdrop" onClick={() => setIsOpen(false)}>
-					<div className="modal-content" onClick={e => e.stopPropagation()}>
-						<button className="modal-close" onClick={() => setIsOpen(false)}>
+				<div
+					className="fixed inset-0 z-50 bg-black bg-opacity-60 flex items-center justify-center"
+					onClick={() => setIsOpen(false)}
+				>
+					<div
+						className="bg-white rounded-xl shadow-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto relative p-6"
+						onClick={(e) => e.stopPropagation()}
+					>
+						<button
+							className="absolute top-3 right-3 text-gray-500 hover:text-red-500 text-2xl font-bold"
+							onClick={() => setIsOpen(false)}
+						>
 							&times;
 						</button>
-						<h2>Imágenes Subidas</h2>
+						<h2 className="text-xl font-bold mb-4">Imágenes Subidas</h2>
 
-						{loading && <p>Cargando...</p>}
-						{error && <p style={{ color: 'red' }}>{error}</p>}
+						{loading && <p className="text-gray-600">Cargando...</p>}
+						{error && <p className="text-red-500">{error}</p>}
 
-						<div className="image-list">
+						<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
 							{images.length === 0 && !loading && <p>No hay imágenes</p>}
-							{images.map(img => (
-								<div key={img.nombre} className="image-item">
+							{images.map((img) => (
+								<div
+									key={img.nombre}
+									className="flex flex-col items-center bg-gray-100 p-2 rounded-lg shadow-sm"
+									onClick={() => {handleImageSelect(img.url); setIsOpen(false);}}
+								>
 									<img
 										src={`../${img.url}`}
 										alt={img.nombre}
 										loading="lazy"
-										style={{ maxWidth: '120px', maxHeight: '80px', objectFit: 'cover', borderRadius: '6px' }}
+										className="w-full h-28 object-cover rounded mb-1"
 									/>
-									<p className="image-name">{img.nombre}</p>
+									<p className="text-xs text-center break-all">{img.nombre}</p>
 								</div>
 							))}
 						</div>
 					</div>
 				</div>
 			)}
-
-			<style jsx>{`
-                .btn-open-modal {
-                    padding: 10px 20px;
-                    background-color: #007bff;
-                    border: none;
-                    color: white;
-                    border-radius: 5px;
-                    cursor: pointer;
-                    font-size: 1rem;
-                }
-                .btn-open-modal:hover {
-                    background-color: #0056b3;
-                }
-                .modal-backdrop {
-                    position: fixed;
-                    top: 0; left: 0; right: 0; bottom: 0;
-                    background: rgba(0, 0, 0, 0.6);
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    z-index: 9999;
-                }
-                .modal-content {
-                    background: white;
-                    padding: 20px;
-                    border-radius: 10px;
-                    max-width: 600px;
-                    max-height: 80vh;
-                    overflow-y: auto;
-                    position: relative;
-                    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-                }
-                .modal-close {
-                    position: absolute;
-                    top: 10px;
-                    right: 15px;
-                    font-size: 1.5rem;
-                    background: none;
-                    border: none;
-                    cursor: pointer;
-                    color: #333;
-                }
-                .image-list {
-                    display: flex;
-                    flex-wrap: wrap;
-                    gap: 15px;
-                    margin-top: 10px;
-                }
-                .image-item {
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    width: 120px;
-                    word-break: break-word;
-                }
-                .image-name {
-                    margin-top: 6px;
-                    font-size: 0.9rem;
-                    color: #555;
-                    text-align: center;
-                }
-            `}</style>
 		</>
 	);
 }

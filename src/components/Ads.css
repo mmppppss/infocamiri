@@ -1,50 +1,60 @@
-.ad-label {
-	background-color: var(--color-dark2);
-	color: var(--color-font3);
-	padding: 0.5rem 1rem;
-	font-size: 0.7rem;
-	border-radius: 0 0 8px 0;}
-
+/* Estilos base (mobile-first) */
 .ad-container {
     display: flex;
-    align-items: center;
-    justify-content: flex-start;
+    flex-direction: column;
     background-color: var(--color-dark3);
     border-radius: 12px;
     box-shadow: 0 10px 12px rgba(0, 0, 0, 0.1);
-    padding: 3rem;
+    padding: 1.5rem;
     margin: 1rem auto;
     gap: 1rem;
-    max-width: 800px;
+    max-width: 100%;
     text-decoration: none;
     color: inherit;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
-	width: max-content;
-
+    width: 90%;
+    position: relative;
 }
+
 .ad-container:hover {
     transform: translateY(-3px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
 
 .ad-container img {
+    display: block;
+    margin: 0 auto;
     border-radius: 8px;
     object-fit: cover;
 }
 
-/* Prioridad 1: grande, con imagen e info al lado */
+/* Label PUBLICIDAD fijo arriba a la izquierda */
+.ad-label {
+    background-color: var(--color-dark2);
+    color: var(--color-font3);
+    padding: 0.5rem 1rem;
+    font-size: 0.7rem;
+    border-radius: 0 0 8px 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+/* Prioridad 1: imagen + texto */
 .ad-prio-1 {
-    flex-direction: row;
+    flex-direction: column;
+    text-align: center;
     color: var(--color-font3);
 }
 .ad-prio-1 img {
-    width: 180px;
+    width: 100%;
+    max-width: 250px;
 }
 .ad-prio-1 .ad-info {
-    flex: 1;
+    margin-top: 1rem;
 }
 .ad-prio-1 .ad-title {
-    font-size: 1.2rem;
+    font-size: 1.5rem;
     font-weight: bold;
     margin-bottom: 0.4rem;
 }
@@ -52,50 +62,80 @@
     font-size: 0.95rem;
 }
 
-/* Prioridad 2: solo imagen */
+/* Prioridad 2: imagen sola */
 .ad-prio-2 {
     padding: 0;
-    box-shadow: none;
     background: none;
+    box-shadow: none;
 }
 .ad-prio-2 img {
-    width: 200px;
-    border-radius: 10px;
+    width: 100%;
+    max-width: 300px;
     height: auto;
+    border-radius: 10px;
 }
 
-/* Prioridad 3: imagen pequeña y descripción */
+/* Prioridad 3: tipo cinta */
 .ad-prio-3 {
-    flex-direction: row;
+    flex-direction: column;
+    text-align: center;
 }
 .ad-prio-3 img {
     width: 60px;
     height: 60px;
+    margin: 0 auto;
 }
 .ad-prio-3 .ad-info {
-    flex: 1;
+    margin-top: 0.5rem;
 }
 .ad-prio-3 .ad-title {
-    font-size: 1rem;
+    font-size: 1.5rem;
     font-weight: bold;
     margin-bottom: 0.2rem;
 }
 .ad-prio-3 .ad-desc {
     font-size: 0.85rem;
 }
-}
 
-/* Prioridad 3: CINTA */
-.ad-3 .ad-banner {
-    background: #fffae6;
+/* Estilo especial para la cinta */
+.ad-banner {
     padding: 0.5rem 1rem;
     text-align: center;
     font-weight: bold;
-    border-left: 5px solid #f4b400;
-    border-radius: 4px;
+    border-radius: 10px;
     animation: pulse 3s infinite;
 }
+
+/* Animación */
 @keyframes pulse {
-    0%, 100% { background-color: #fffae6; }
-    50% { background-color: #fff2cc; }
+    0%, 100% { background-color: var(--color-dark); }
+    50% { background-color: var(--color-dark3); }
+}
+
+/* Media queries para pantallas medianas y grandes */
+@media (min-width: 640px) {
+    .ad-container {
+        flex-direction: row;
+        width: 80%;
+    }
+
+    .ad-prio-1 {
+        flex-direction: row;
+        text-align: left;
+    }
+
+    .ad-prio-1 .ad-info {
+        margin-left: 1rem;
+    }
+
+    .ad-prio-3 {
+        flex-direction: row;
+        align-items: center;
+        text-align: left;
+    }
+
+    .ad-prio-3 img {
+        margin: 0;
+        margin-right: 1rem;
+    }
 }
