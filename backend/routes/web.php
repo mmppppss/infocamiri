@@ -104,47 +104,108 @@ if (preg_match('#^/art/rel/([^/]+)$#', $uri, $matches) && $method === 'GET') {
     $articleController->related($id);
     exit;
 }
+if($uri == '/imgs' && $method == 'GET'){
+	$folder = __DIR__ . '/../../media/';
+	$allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+
+	$files = array_filter(scandir($folder), function($file) use ($folder, $allowedExtensions) {
+		$path = $folder . $file;
+		$ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+		return is_file($path) && in_array($ext, $allowedExtensions);
+	});
+
+	$result = array_map(function($file) use ($folder) {
+		return [
+			'nombre' => $file,
+			'ruta' => $folder . $file,
+			'url' => 'media/'.$file,
+			'tamano' => filesize($folder . $file)
+		];
+	}, $files);
+
+	echo json_encode($result);
+	exit;
+}
 
 
+if($uri == '/upload/img' && $method == 'POST'){
+	$mediaDir = __DIR__ . '/../../media/';
+	if (!isset($_FILES['imagen']) || $_FILES['imagen']['error'] !== UPLOAD_ERR_OK) {
+		http_response_code(400);
+		echo json_encode(["error" => "Archivo no recibido correctamente"]);
+		exit;
+	}
+
+	// Verifica tipo MIME (debe ser imagen)
+	$finfo = finfo_open(FILEINFO_MIME_TYPE);
+	$mime = finfo_file($finfo, $_FILES['imagen']['tmp_name']);
+	finfo_close($finfo);
+
+	if (!str_starts_with($mime, 'image/')) {
+		http_response_code(415);
+		echo json_encode(["error" => "El archivo no es una imagen"]);
+		exit;
+	}
+
+	// Asegura que la carpeta exista
+	if (!is_dir($mediaDir)) {
+		mkdir($mediaDir, 0755, true);
+	}
+
+	$ext = '.webp'; 
+	$filename = uniqid('img_', true) . $ext;
+	$targetPath = $mediaDir . $filename;
+
+	if (move_uploaded_file($_FILES['imagen']['tmp_name'], $targetPath)) {
+		echo json_encode([
+			"status" => "success",
+			"filename" => $filename
+		]);
+	} else {
+		http_response_code(500);
+		echo json_encode(["error" => "No se pudo guardar el archivo"]);
+	}
+	exit;
+}
 
 // Obtener todos los anuncios
 if ($uri === '/ad' && $method === 'GET') {
-    $adController->index();
-    exit;
+	$adController->index();
+	exit;
 }
 
 // Obtener anuncios por ubicación
 if (preg_match('#^/ad/location/([^/]+)$#', $uri, $matches) && $method === 'GET') {
-    $location = $matches[1];
-    $adController->byLocation($location);
-    exit;
+	$location = $matches[1];
+	$adController->byLocation($location);
+	exit;
 }
 
 // Obtener anuncio aleatorio por ubicación
 if (preg_match('#^/ad/random/([^/]+)$#', $uri, $matches) && $method === 'GET') {
-    $location = $matches[1];
-    $adController->random($location);
-    exit;
+	$location = $matches[1];
+	$adController->random($location);
+	exit;
 }
 
 if ($uri === '/ad/random' && $method === 'GET') {
-    $adController->random();
-    exit;
+	$adController->random();
+	exit;
 }
 
 // Crear anuncio (requiere autenticación)
 if ($uri === '/ad/create' && $method === 'POST') {
-    requireAuth();
-    $adController->create();
-    exit;
+	requireAuth();
+	$adController->create();
+	exit;
 }
 
 // Eliminar anuncio por ID (requiere autenticación)
 if (preg_match('#^/ad/delete/(\d+)$#', $uri, $matches) && $method === 'POST') {
-    requireAuth();
-    $id = $matches[1];
-    $adController->delete($id);
-    exit;
+	requireAuth();
+	$id = $matches[1];
+	$adController->delete($id);
+	exit;
 }
 
 
@@ -152,7 +213,7 @@ if (preg_match('#^/ad/delete/(\d+)$#', $uri, $matches) && $method === 'POST') {
 
 http_response_code(404);
 echo json_encode([
-    "status" => "error",
+	"status" => "error",
 	"message" => "Ruta no encontrada o petición no válida",
 	"uri" => $uri.$_GET["enlace"].$method
 ]);
