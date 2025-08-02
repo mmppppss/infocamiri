@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import './AdList.css';
+const api = import.meta.env.VITE_APP_API_URL;
 export default function AdList({setToRender}) {
 	const [ads, setAds] = useState([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
 
 	useEffect(() => {
-		fetch("http://localhost:3030/ad")
+		fetch(`${api}/ad`)
 			.then((res) => res.json())
 			.then((data) => {
 				setAds(data);
@@ -22,7 +23,7 @@ export default function AdList({setToRender}) {
 	const handleDelete = async (id) => {
 		if (!confirm("¿Seguro que quieres eliminar este anuncio?")) return;
 		try {
-			const res = await fetch(`http://localhost:3030/ad/delete/${id}`, {
+			const res = await fetch(`${api}/ad/delete/${id}`, {
 				method: "POST",
 			});
 			const json = await res.json();

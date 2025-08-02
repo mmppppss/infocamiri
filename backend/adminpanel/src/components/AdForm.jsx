@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import './AdForm.css'
-
+import './AdForm.css';
+import Upload from './Upload';
+import ImageGallery from './ImageGallery';
+const api = import.meta.env.VITE_APP_API_URL;
 export default function AdForm() {
 	const [titulo, setTitulo] = useState('');
 	const [imagen, setImagen] = useState('');
@@ -15,12 +17,12 @@ export default function AdForm() {
 		setMsg("Guardando...");
 
 		try {
-			const response = await fetch('http://localhost:3030/ad/create', {
+			const response = await fetch(`${api}/ad/create`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
 				},
-				credentials: 'include',				body: JSON.stringify({
+				credentials: 'include', body: JSON.stringify({
 					titulo,
 					imagen,
 					enlace,
@@ -65,7 +67,8 @@ export default function AdForm() {
 				</select>
 			</label>
 			<button type="submit">Guardar anuncio</button>
-
+			<Upload></Upload>
+			<ImageGallery></ImageGallery>
 			{msg && <p>{msg}</p>}
 		</form>
 	);
