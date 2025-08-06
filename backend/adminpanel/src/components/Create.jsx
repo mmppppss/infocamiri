@@ -11,6 +11,7 @@ export function CreateArticle({ articleId }) {
 		enlace: '',
 		contenido: '',
 		descripcion: '',
+		img: '',
 	});
 	const [preview, setPreview] = useState('');
 	// Cargar artículo si estamos en modo edición
@@ -26,6 +27,7 @@ export function CreateArticle({ articleId }) {
 						enlace: article.enlace,
 						contenido: article.contenido,
 						descripcion: article.descripcion,
+						img: article.img
 					});
 					setPreview(article.contenido);  // Para la vista previa de markdown
 				} else {
@@ -45,7 +47,7 @@ export function CreateArticle({ articleId }) {
 		}));
 		if (name == 'enlace')
 			setFormData((prev) => ({
-				[name]: value.replaceAll("/","")
+				[name]: value.replaceAll("/", "")
 			}));
 
 
@@ -70,12 +72,13 @@ export function CreateArticle({ articleId }) {
 		const response = await fetch(url, {
 			method: 'POST',
 			headers: {
-				'X-HTTP-Method-Override': method,
 				'Content-Type': 'application/json',
 			},
 			credentials: 'include',
 			body: JSON.stringify(formData),
 		});
+		
+		const result = await response.json();
 
 		if (response.ok) {
 			alert(articleId ? 'Artículo actualizado con éxito' : 'Artículo creado con éxito');
@@ -147,7 +150,17 @@ export function CreateArticle({ articleId }) {
 							required
 						/>
 					</div>
-
+					<div><label htmlFor="imagen">Imagen</label>
+						<input
+							type="text"
+							id="img"
+							name="img"
+							value={formData.img}
+							onChange={handleChange}
+							className="w-full p-2 border rounded-md"
+						/>
+						<img src={`${formData.img}`} alt="Imagen" />
+					</div>
 
 					<div>
 						<label htmlFor="contenido" className="block text-lg">Contenido (Markdown)</label>

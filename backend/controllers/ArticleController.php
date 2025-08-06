@@ -47,7 +47,8 @@ class ArticleController
 		$link = $data['enlace'] ?? '';
 		$category = $data['categoria'] ?? 'Otro';
 		$description = $data['descripcion'] ?? '';
-		$this->model->create($title, $content, $link, $category, $description);
+		$imagen = $data['img'];
+		$this->model->create($title, $content, $link, $category, $description, $imagen);
 	}
 
 	public function delete($id)
@@ -63,7 +64,8 @@ class ArticleController
 		$link = $data['enlace'] ?? '';
 		$category = $data['categoria'] ?? 'Otro';
 		$description = $data['descripcion'] ?? '';
-		$this->model->update($id, $title, $content, $link, $category, $description);
+		$imagen = $data['img'];
+		$this->model->update($id, $title, $content, $link, $category, $description, $imagen);
 	}
 	public function related($link)
 	{

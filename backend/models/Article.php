@@ -89,9 +89,9 @@ class Article
 	}
 
 
-	public function create($title, $content, $link, $category, $description)
+	public function create($title, $content, $link, $category, $description, $image)
 	{
-		$query = "INSERT INTO articulos (titulo, autor_id, contenido, categoria ,enlace, descripcion) VALUES (:title, :author, :content, :categoria, :link, :description)";
+		$query = "INSERT INTO articulos (titulo, autor_id, contenido, categoria ,enlace, descripcion, img) VALUES (:title, :author, :content, :categoria, :link, :description, :img)";
 		$stmt = $this->db->prepare($query);
 		$stmt->bindParam(":title", $title);
 		$stmt->bindParam(":author", $_SESSION['user_id']);
@@ -99,6 +99,7 @@ class Article
 		$stmt->bindParam(":categoria", $category);
 		$stmt->bindParam(":link", $link);
 		$stmt->bindParam(":description", $description);
+		$stmt->bindParam(":img", $image);
 
 		try {
 			$stmt->execute();
@@ -109,9 +110,9 @@ class Article
 		}
 	}
 
-	public function update($id, $title, $content, $link, $category, $description)
+	public function update($id, $title, $content, $link, $category, $description, $image)
 	{
-		$query = "UPDATE articulos SET titulo = :title, autor_id = :author, contenido = :content, categoria = :category, enlace = :link, descripcion = :description WHERE id = :id";
+		$query = "UPDATE articulos SET titulo = :title, autor_id = :author, contenido = :content, categoria = :category, enlace = :link, descripcion = :description, img = :img WHERE id = :id";
 		$stmt = $this->db->prepare($query);
 		$stmt->bindParam(":title", $title);
 		$stmt->bindParam(":author", $_SESSION['user_id']);
@@ -119,6 +120,7 @@ class Article
 		$stmt->bindParam(":category", $category);
 		$stmt->bindParam(":link", $link);
 		$stmt->bindParam(":description", $description);
+		$stmt->bindParam(":img", $image);
 		$stmt->bindParam(":id", $id);
 		$stmt->execute();
 		if ($stmt->rowCount() > 0) {

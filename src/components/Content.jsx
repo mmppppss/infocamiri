@@ -1,6 +1,6 @@
 import { React, useState, useEffect } from 'react'
 import ReactMarkdown from 'react-markdown'
-import { Head, Loader, Share } from './parts'
+import { /*Head,*/ Loader, Share } from './parts'
 import { Rel } from './cards'
 import gfm from 'remark-gfm'
 import "../css/md.css"
@@ -48,7 +48,7 @@ export default function Content(props) {
 		return (
 			<div className="content">
 				{generate()}
-				<Head {...article} />
+			{/*<Head {...article} />*/}
 				<Ad></Ad>
 			</div>
 		)
