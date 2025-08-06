@@ -3,25 +3,16 @@
 $request_uri = $_SERVER['REQUEST_URI'];
 $enlace = trim($request_uri, "/");
 
-if (!$enlace) {
+if ($enlace='') {
 	header("Location: /");
 	exit;
 }
 
-$api_url = "https://infocamiri.rf.gd/api/public/index.php/art/" . urlencode($enlace);
+$api_url = "./api/public/index.php/art/" . urlencode($enlace);
 $response = @file_get_contents($api_url);
 
-if ($response === FALSE) {
-	include "./index.html";
-	exit;
-}
 
 $articulo = json_decode($response, true);
-
-if (!isset($articulo['titulo'])) {
-	include "./index.html";
-	exit;
-}
 
 // Preparar metadatos
 $titulo = htmlspecialchars($articulo['titulo']);
@@ -64,8 +55,8 @@ $fecha = $articulo['fecha'];
 	<link rel="canonical" href="<?= $url ?>" />
 	<link rel="icon" href="./logomain.png" />
 
-	<script type="module" crossorigin src="./assets/index-CoKAV9BS.js"></script>
-	<link rel="stylesheet" crossorigin href="./assets/index-CBj0zb2P.css">
+    <script type="module" crossorigin src="./assets/index-C7wZeaSc.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CBj0zb2P.css">
 </head>
 
 <body>
