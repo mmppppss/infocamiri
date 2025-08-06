@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
 
-const useFetch = (url, method = 'GET', params = null) => {
+const useFetch = (url, method = 'GET'/*, params = null*/) => {
 	const [data, setData] = useState(null);
 	const [error, setError] = useState(null);
 	const [loading, setLoading] = useState(true);
@@ -9,10 +9,6 @@ const useFetch = (url, method = 'GET', params = null) => {
 	const apiUrl = import.meta.env.VITE_APP_API_URL;
 	const shortUrl = url;
 	url = apiUrl +"/"+ url;
-	const ping = async () => {
-		const response = await fetch(apiUrl);
-		setConnected(response.ok);
-	}
 	useEffect(() => {
 		const fetchData = async () => {
 			setLoading(true);
@@ -22,7 +18,7 @@ const useFetch = (url, method = 'GET', params = null) => {
 					headers: {
 						'Content-Type': 'application/json'
 					},
-					body: params ? JSON.stringify(params) : null
+					/*body: params ? JSON.stringify(params) : null*/
 				});
 
 				if (!response.ok)
@@ -36,28 +32,9 @@ const useFetch = (url, method = 'GET', params = null) => {
 				setLoading(false);
 			}
 		};
+		fetchData();
 
-		const loadData = async () => {
-			setLoading(true);
-			try{
-				setData(JSON.parse(response));
-			} catch(e){
-				setError(e.message);
-			}finally{
-				setLoading(false);
-			}
-		};
-
-		const solve = async () => {
-			await ping();
-			if (connected)
-				fetchData()
-			else
-				loadData();
-		}
-		solve();
-
-	}, [url, method, params]);
+	}, [url, method]);
 
 	return { data, error, loading };
 }

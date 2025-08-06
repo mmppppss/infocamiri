@@ -1,5 +1,5 @@
 
-export default function share({article}) {
+export default function share({ article }) {
 	return (
 		<div className="share-buttons">
 			<a
@@ -36,7 +36,7 @@ export default function share({article}) {
 				href="#null"
 				className="share-link"
 				onClick={() => {
-					navigator.clipboard.writeText(article.enlace)
+					navigator.clipboard.writeText(window.location.href.replace('#null',''))
 						.then(() => alert('Link copied to clipboard!'))
 						.catch((error) => console.error('Error copying text:', error));
 				}}

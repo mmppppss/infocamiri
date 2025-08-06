@@ -1,7 +1,8 @@
 import React from 'react'
-import Content from './Content'
+import Content from './Content';
 import {Menu, Footer, Loader, Panel} from './parts';
-import {Card, Rel} from './cards'
+import {Card, Rel} from './cards';
+import Ad from './Ads';
 export default class App extends React.Component {
 	constructor(props) {
 		super(props);
@@ -32,6 +33,7 @@ export default class App extends React.Component {
 			return (<div className="content">
 				<Card/>
 				<Rel />
+				<Ad/>
 			</div>)
 		}
 	}
