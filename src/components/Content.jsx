@@ -18,7 +18,7 @@ export default function Content(props) {
 	function generate() {
 		let res = (<div>
 			<h1 className="title">{article.titulo}</h1>
-			<h2 className="author">by: {article.author}</h2>
+			<h2 className="author">Por: {article.author}</h2>
 			<div className="info">
 				<span>VISTAS: {article.vistas} </span><span className='separator'> | </span>
 				<span>CATEGORIA: {article.categoria} </span> <span className='separator'> | </span>
