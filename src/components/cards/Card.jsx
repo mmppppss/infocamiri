@@ -7,7 +7,7 @@ export default function Card() {
 
 	return (
 
-		<a href={`/${data.enlace}`} className="noticia-principal-link">
+		<a href={`?l=${data.enlace}`} className="noticia-principal-link">
 			<article className="noticia-principal">
 				{data.img ? <img src={`/${data.img}`} alt="" /> : null}
 				<div>

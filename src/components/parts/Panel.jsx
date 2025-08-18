@@ -38,7 +38,7 @@ export default function Panel() {
 					<ul>
 						{articlesInCategory.map(art => (
 							<li key={art.id}>
-								<span><a href={"/" + art.enlace}>{art.titulo}</a></span>
+								<span><a href={"?l=" + art.enlace}>{art.titulo}</a></span>
 							</li>
 						))}
 					</ul>

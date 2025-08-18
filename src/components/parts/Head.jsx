@@ -10,7 +10,7 @@ export default function Head({
     author,
 }) {
     const siteUrl = "https://mmppppss.rf.gd";
-    const pageUrl = `${siteUrl}/${enlace || ""}`;
+    const pageUrl = `${siteUrl}?l=${enlace || ""}`;
     const metaDescription = descripcion || "Descripción del artículo.";
     const shareImage = `${siteUrl}/default-share-image.jpg`;
 

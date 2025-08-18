@@ -8,9 +8,10 @@ export default class App extends React.Component {
 		super(props);
 		this.state = {
 			article: {},
-			route: window.location.href.split("/")[3].replace("?i=1", ""),
+			route: new URLSearchParams(window.location.search).get('l')
 		};
 		console.log(this.state.route)
+		//route: window.location.href.split("/")[3].replace("?i=1", "") || new URLSearchParams(window.location.search).get('l')
 	}
 	togglePanel() {
 		const panel = document.querySelector(".panel");
@@ -27,7 +28,7 @@ export default class App extends React.Component {
 		}
 	}
 	content() {
-		if (this.state.route !== "") {
+		if (this.state.route) {
 			return (<Content enlace={this.state.route} />)
 		} else {
 			return (<div className="content">
