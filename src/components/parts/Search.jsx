@@ -26,7 +26,7 @@ export default function Search({ articulos }) {
 			{ term !== '' &&
             <div className="results-panel">
                 {articulosFiltrados.map((art, index) => (
-                    <a href={`?l=${art.enlace}`} key={index} className="result-item">
+                    <a href={art.enlace} key={index} className="result-item">
                         <h4>{art.titulo}</h4>
                         <p>{art.descripcion}</p>
                     </a>

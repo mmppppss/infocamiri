@@ -14,7 +14,7 @@ export default function Rel({ limit = 10, enlace = null }) {
 				{related.map(k => {
 					return (
 						<div key={k.enlace} className="relatedCard">
-							<a href={`?l=${k.enlace}`} className="card-link">
+							<a href={`/${k.enlace}`} className="card-link">
 								{k.img ? <img src={`/${k.img}`} alt={k.titulo} /> : null}
 								<div>
 									<h4>{k.titulo}</h4>
