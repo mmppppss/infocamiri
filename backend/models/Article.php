@@ -146,4 +146,12 @@ class Article
 			echo json_encode(["status" => "error", "message" => "Artículo no encontrado"]);
 		}
 	}
+	public function getComments($id)
+	{
+		$query = "SELECT contenido, autor FROM comentarios WHERE id_art = :id  ORDER BY id DESC";
+		$stmt = $this->db->prepare($query);
+		$stmt->bindParam(":id", $id);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
 }

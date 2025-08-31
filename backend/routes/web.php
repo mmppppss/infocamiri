@@ -51,6 +51,12 @@ if ($uri == '/art/' && $method === 'GET' && isset($_GET['enlace'])) {
 	$articleController->show($link);
 	exit;
 }
+if (preg_match('#^/art/comments/(\d+)$#', $uri, $matches) && $method === 'GET') {
+	$id = $matches[1];
+	$articleController->comments($id);
+	exit;
+}
+
 if (preg_match('#^/art/search/([^/]+)$#', $uri, $matches) && $method === 'GET') {
 	$link = $matches[1];
 	$articleController->search($link);

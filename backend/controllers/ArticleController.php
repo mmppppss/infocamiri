@@ -72,4 +72,10 @@ class ArticleController
 		$articles = $this->model->getRelated($link);
 		echo json_encode($articles);
 	}
+
+	public function comments($id)
+	{
+		$articles = $this->model->getComments($id);
+		echo json_encode($articles);
+	}
 }
