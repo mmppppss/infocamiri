@@ -1,22 +1,23 @@
 {
-	"nombre": "mmppppss",
-	"titulo": "mmppppss",
+	"nombre": "infocamiri",
+	"titulo": "Infocamiri - Noticias de Camiri",
 	"descripcion": "Noticias locales, anuncios y deporte de Camiri, Bolivia. La información de tu comunidad, en un solo lugar.",
-	"url": "https://mmppppss.rf.gd",
-	"twitter": "@mmppppss",
+	"url": "https://infocamiri.rf.gd",
+	"twitter": "@infocamiri",
 	"keywords": "noticias Camiri, Camiri, Santa Cruz, Bolivia, actualidad local, deportes, sociedad, cultura, programación, ciberseguridad",
 	"autor": "mps",
 
 	"idioma": "es",
 	"locale": "es_BO",
-	"themeColor": "#4fc3f7",
-	"favicon": "/media/logo.webp",
+	"themeColor": "#0284c7",
+	"favicon": "/media/favicon.webp",
 	"imagenPorDefecto": "/media/logo.webp",
+	"imagenCompartir": "/media/logo-og.webp",
 
 	"redes": {
-		"github": "https://github.com/mmppppss",
-		"facebook": "https://facebook.com/mmppppss",
-		"instagram": "https://ig.me/mmppppss"
+		"github": "https://github.com/infocamiri",
+		"facebook": "https://facebook.com/infocamiri",
+		"instagram": "https://ig.me/infocamiri"
 	},
 
 	"categorias": [

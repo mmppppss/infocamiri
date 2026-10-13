@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import Content from './Content';
-import { Menu, Footer, Panel } from './parts';
+import { Menu, Footer, Panel, Ad } from './parts';
 import { Card, Rel } from './cards';
 
 /**
@@ -75,8 +75,10 @@ export default class App extends Component {
 					aria-hidden="true"
 					style={{ display: 'none' }}
 				/>
+				<Ad ubicacion="header" />
 				{this.content()}
 				<hr />
+				<Ad ubicacion="footer" />
 				<Footer />
 			</div>
 		);

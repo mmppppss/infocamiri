@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import Search from './Search';
+import Ad from './Ad';
 import { useSite } from '../utils/site';
 import './css/panel.css';
 
@@ -89,6 +90,7 @@ export default function Panel() {
 	return (
 		<div className="panel" id="panel">
 			<Search articulos={list} />
+			<Ad ubicacion="sidebar" />
 			<div className="tree">
 				<ul>
 					<li><span>/</span></li>

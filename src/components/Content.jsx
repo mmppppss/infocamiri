@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { Share } from './parts';
+import { Share, Ad } from './parts';
 import { Rel } from './cards';
 import gfm from 'remark-gfm';
 import '../css/md.css';
@@ -87,6 +87,8 @@ export default function Content({ enlace }) {
 				key={recargarComentarios}
 				onCreated={() => setRecargarComentarios((n) => n + 1)}
 			/>
+
+			<Ad ubicacion="inline" />
 
 			<Share article={article} />
 			<Rel limit={3} enlace={article.enlace} />

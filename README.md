@@ -1,8 +1,8 @@
-# 📰 mmppppss
+# 📰 infocamiri
 
 Medio digital local de **Camiri, Bolivia**: noticias, anuncios y deporte.
 
-- **Sitio público:** https://mmppppss.rf.gd
+- **Sitio público:** https://infocamiri.rf.gd
 - **Panel de administración:** `/panel/`
 
 ---

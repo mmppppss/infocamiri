@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Antes, el nombre, el título y las keywords estaban duplicados en
  * src/config.json, .env (VITE_SITE_*), api/.env (SITE_*) y como literales en
  * el PHP. Cuatro sitios que se desincronizaban: el SEO llegaba a publicar
- * "mmppppss Blog" con URLs de mmppppss.com mientras la app mostraba otra cosa.
+ * "infocamiri Blog" con URLs de infocamiri.rf.gd mientras la app mostraba otra cosa.
  *
  * Ahora hay un único archivo (site.config.json en la raíz del proyecto), que
  * leen tanto el frontend como el PHP.
@@ -80,6 +80,7 @@ final class Site
             'themeColor'       => '',
             'favicon'          => '',
             'imagenPorDefecto' => '',
+            'imagenCompartir'  => '',
             'redes'            => [],
             'categorias'       => [],
         ];
@@ -135,5 +136,20 @@ final class Site
         }
 
         return self::url() . '/' . ltrim($ruta, '/');
+    }
+
+    /**
+     * URL absoluta de la imagen para redes sociales (og:image).
+     *
+     * Distinta a imagen() a propósito: imagenPorDefecto es el logo del menú,
+     * que se muestra a 48x48. Como miniatura de WhatsApp, Facebook o Discover
+     * quedaría diminuta y ampliada a pixeles. Si no se define imagenCompartir en
+     * site.config.json se cae a imagen(), para no dejar el og:image vacío.
+     */
+    public static function imagenCompartir(): string
+    {
+        $ruta = (string) self::get('imagenCompartir');
+
+        return $ruta === '' ? self::imagen('') : self::imagen($ruta);
     }
 }

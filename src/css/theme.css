@@ -13,8 +13,8 @@
 
    Estructura:
      1. Base común        → sombras, radios, tipografía, contenedor
-     2. Tema activo       → Gruvbox (colores + glass + textura de fondo)
-     3. Otros temas       → Latte, Catppuccin Mocha, Tokyo Night (comentados)
+     2. Tema activo       → Celeste claro (colores + glass + textura de fondo)
+     3. Otros temas       → Gruvbox, Latte, Catppuccin Mocha, Tokyo Night (comentados)
      4. Fallback          → superficie sólida sin backdrop-filter
    ============================================================================ */
 
@@ -45,56 +45,92 @@
 	-moz-osx-font-smoothing: grayscale;
 }
 
-/* ── 2. Tema activo: Gruvbox ─────────────────────────────────────────────── */
+/* ── 2. Tema activo: Celeste claro ───────────────────────────────────────── */
 :root {
 	/* Fondos */
+	--bg: #f7fcff;
+	--bg-elevated: #ffffff;
+	--bg-soft: #e8f6fe;
+	--bg-deeper: #d3ecfc;
+
+	/* Texto */
+	--fg: #0f172a;
+	--fg-muted: #475569;
+	--fg-strong: #020617;
+
+	/* Acentos */
+	--accent: #0284c7;
+	--accent-2: #0ea5e9;
+	--accent-cool: #38bdf8;
+	--destructive: #dc2626;
+
+	/* Bordes / focus */
+	--border: rgba(2, 132, 199, 0.16);
+	--border-strong: rgba(2, 132, 199, 0.32);
+	--ring: #0ea5e9;
+
+	/* Cabecera y superficies fijas: un velo de celeste muy suave, solo para
+	   que la barra no se funda con el fondo. Va a opacidad baja a propósito:
+	   con 0.45 quedaba demasiado azul; aquí apenas se intuye y la separación
+	   la hace el borde de abajo. */
+	--bg-header: rgba(125, 211, 252, 0.18);
+
+	/* Glassmorphism
+	   Los fondos son blancos y poco opacos (0.55 / 0.72): el celeste del
+	   fondo tiene que intuirse a través del panel para que se lea como
+	   cristal y no como una caja. Si el soporte de backdrop-filter falta,
+	   la hoja cae a superficie sólida (ver sección 4). */
+	--glass-bg: rgba(255, 255, 255, 0.55);
+	--glass-bg-strong: rgba(255, 255, 255, 0.72);
+	--glass-border: rgba(2, 132, 199, 0.14);
+	--glass-blur: 18px;
+
+	/* Textura del fondo (manchas). La usa body { background-image } de
+	   index.css. Son celestes con alpha bajo: fondo casi blanco con matices
+	   celestes, no uno saturado. Repartidas de forma irregular (tamaños y
+	   posiciones distintas, sin simetría de esquinas). */
+	--bg-texture:
+		radial-gradient(26rem 26rem at 14% 18%, rgba(14, 165, 233, 0.14), transparent 65%),
+		radial-gradient(34rem 34rem at 82% 8%, rgba(56, 189, 248, 0.12), transparent 62%),
+		radial-gradient(30rem 30rem at 44% 52%, rgba(2, 132, 199, 0.09), transparent 68%),
+		radial-gradient(22rem 22rem at 92% 62%, rgba(125, 211, 252, 0.12), transparent 65%),
+		radial-gradient(38rem 38rem at 6% 78%, rgba(14, 165, 233, 0.08), transparent 66%),
+		radial-gradient(18rem 18rem at 66% 88%, rgba(56, 189, 248, 0.10), transparent 60%),
+		radial-gradient(24rem 24rem at 30% 34%, rgba(2, 132, 199, 0.06), transparent 70%),
+		radial-gradient(28rem 28rem at 72% 38%, rgba(125, 211, 252, 0.10), transparent 64%);
+}
+
+/* ── 3. Otros temas (comentar/descomentar) ────────────────────────────────
+Gruvbox (oscuro):
+:root {
 	--bg: #1d2021;
 	--bg-elevated: #282828;
 	--bg-soft: #32302f;
 	--bg-deeper: #3c3836;
-
-	/* Texto */
 	--fg: #ebdbb2;
 	--fg-muted: #d5c4a1;
 	--fg-strong: #f9f5d7;
-
-	/* Acentos */
 	--accent: #fabd2f;
 	--accent-2: #fe8019;
 	--accent-cool: #83a598;
 	--destructive: #fb4934;
-
-	/* Bordes / focus */
 	--border: rgba(213, 196, 161, 0.14);
 	--border-strong: rgba(213, 196, 161, 0.28);
 	--ring: #fabd2f;
-
-	/* Glassmorphism
-	   Los fondos son deliberadamente poco opacos (0.40 / 0.55): el color de
-	   detrás tiene que intuirse a través del panel para que se lea como
-	   cristal y no como una caja. Si el soporte de backdrop-filter falta,
-	   la hoja cae a superficie sólida (ver sección 4). */
+	--bg-header: rgba(60, 56, 54, 0.45);
 	--glass-bg: rgba(50, 48, 47, 0.40);
 	--glass-bg-strong: rgba(48, 45, 43, 0.55);
 	--glass-border: rgba(235, 219, 178, 0.14);
 	--glass-blur: 18px;
-
-	/* Textura del fondo (manchas). La usa body { background-image } de
-	   index.css. Son los propios colores gruvbox con alphas bajos: fondo
-	   oscuro con matices, no uno iluminado. Repartidas de forma irregular
-	   (tamaños y posiciones distintas, sin simetría de esquinas). */
 	--bg-texture:
 		radial-gradient(26rem 26rem at 14% 18%, rgba(250, 189, 47, 0.07), transparent 65%),
 		radial-gradient(34rem 34rem at 82% 8%, rgba(254, 128, 25, 0.05), transparent 62%),
 		radial-gradient(30rem 30rem at 44% 52%, rgba(131, 165, 152, 0.05), transparent 68%),
 		radial-gradient(22rem 22rem at 92% 62%, rgba(211, 134, 155, 0.04), transparent 65%),
 		radial-gradient(38rem 38rem at 6% 78%, rgba(184, 187, 38, 0.04), transparent 66%),
-		radial-gradient(18rem 18rem at 66% 88%, rgba(250, 189, 47, 0.04), transparent 60%),
-		radial-gradient(24rem 24rem at 30% 34%, rgba(131, 165, 152, 0.03), transparent 70%),
-		radial-gradient(28rem 28rem at 72% 38%, rgba(254, 128, 25, 0.04), transparent 64%);
+		radial-gradient(18rem 18rem at 66% 88%, rgba(250, 189, 47, 0.04), transparent 60%);
 }
 
-/* ── 3. Otros temas (comentar/descomentar) ────────────────────────────────
 
 :root {
 	--bg: #f9f5d7;
@@ -111,6 +147,7 @@
 	--border: rgba(60, 56, 54, 0.12);
 	--border-strong: rgba(60, 56, 54, 0.25);
 	--ring: #b57614;
+	--bg-header: rgba(213, 196, 161, 0.55);
 	--glass-bg: rgba(242, 229, 188, 0.6);
 	--glass-bg-strong: rgba(235, 219, 178, 0.75);
 	--glass-border: rgba(60, 56, 54, 0.12);
@@ -139,6 +176,7 @@
 	--border: rgba(205, 214, 244, 0.12);
 	--border-strong: rgba(205, 214, 244, 0.25);
 	--ring: #f9e2af;
+	--bg-header: rgba(69, 71, 90, 0.55);
 	--glass-bg: rgba(49, 50, 68, 0.55);
 	--glass-bg-strong: rgba(69, 71, 90, 0.7);
 	--glass-border: rgba(205, 214, 244, 0.1);
@@ -167,6 +205,7 @@
 	--border: rgba(192, 202, 245, 0.12);
 	--border-strong: rgba(192, 202, 245, 0.25);
 	--ring: #e0af68;
+	--bg-header: rgba(65, 72, 104, 0.55);
 	--glass-bg: rgba(36, 40, 59, 0.55);
 	--glass-bg-strong: rgba(65, 72, 104, 0.7);
 	--glass-border: rgba(192, 202, 245, 0.1);

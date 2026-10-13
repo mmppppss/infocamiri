@@ -38,8 +38,11 @@ function metasSitio(cfg) {
 	const titulo = cfg.titulo || nombre
 	const descripcion = cfg.descripcion || ''
 	const url = String(cfg.url || '').replace(/\/+$/, '')
-	const imagen = cfg.imagenPorDefecto
-		? url + '/' + String(cfg.imagenPorDefecto).replace(/^\/+/, '')
+	// og:image usa imagenCompartir si existe: imagenPorDefecto es el logo del
+	// menú (48x48) y se vería diminuto como miniatura en redes sociales.
+	const imagenRuta = cfg.imagenCompartir || cfg.imagenPorDefecto
+	const imagen = imagenRuta
+		? url + '/' + String(imagenRuta).replace(/^\/+/, '')
 		: ''
 
 	const meta = (attrs) => ({ tag: 'meta', attrs, injectTo: 'head' })

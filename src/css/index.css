@@ -138,6 +138,13 @@ form > input {
 	margin-right: 4px;
 }
 
+/* Crédito del desarrollador: visible pero sin robar protagonismo al aviso de
+   licencia ni al nombre del sitio. */
+.footer-credit {
+	font-size: 0.85em;
+	color: var(--fg-muted);
+}
+
 /* El botón de compartir hereda los estilos globales de `button`, que lo
    pintaban como un botón de envío. */
 .share-link {

@@ -146,7 +146,7 @@ if ($esPortada) {
 	$titulo      = Site::titulo();
 	$descripcion = (string) Site::get('descripcion');
 	$url         = $siteUrl . '/';
-	$imagen      = Site::imagen('');
+	$imagen      = Site::imagenCompartir();
 	$autor       = $siteName;
 	$categoria   = '';
 	$fecha       = date('c');
@@ -171,7 +171,7 @@ if ($esPortada) {
 		$titulo      = 'Página no encontrada';
 		$descripcion = 'La página que buscas no existe o fue movida.';
 		$url         = $siteUrl . '/' . $enlace;
-		$imagen      = Site::imagen('');
+		$imagen      = Site::imagenCompartir();
 		$autor       = $siteName;
 		$categoria   = '';
 		$fecha       = date('c');
@@ -183,7 +183,10 @@ if ($esPortada) {
 			$descripcion = mb_substr(trim(strip_tags((string) $articulo['contenido'])), 0, 155);
 		}
 		$url         = $siteUrl . '/' . rawurlencode((string) $articulo['enlace']);
-		$imagen      = Site::imagen((string) ($articulo['img'] ?? ''));
+		$imgArticulo = (string) ($articulo['img'] ?? '');
+		$imagen      = $imgArticulo !== ''
+			? Site::imagen($imgArticulo)
+			: Site::imagenCompartir();
 		$autor       = !empty($articulo['author']) ? $articulo['author'] : $siteName;
 		$categoria   = (string) ($articulo['categoria'] ?? '');
 		$fecha       = !empty($articulo['created_at'])
