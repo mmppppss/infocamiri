@@ -9,8 +9,13 @@ import './css/ad.css';
  * llamada desde el frontend. Este componente es el que lo usa.
  *
  * Props:
- *   ubicacion → 'header' | 'sidebar' | 'footer' | 'inline' | 'popup'
+ *   ubicacion → 'header' | 'footer' | 'inline'
  *   className → clases extra para el contenedor
+ *
+ * 'sidebar' y 'popup' se retiraron: la barra lateral se comía el panel y la
+ * ventana emergente no la pintaba ningún componente. El backend sigue
+ * admitiéndolas para los anuncios antiguos, que se quedan en la BD sin
+ * mostrarse.
  *
  * Si no hay ningún anuncio activo en esa ubicación, el backend responde
  * `null` y aquí no se renderiza nada: el hueco se queda limpio en lugar de

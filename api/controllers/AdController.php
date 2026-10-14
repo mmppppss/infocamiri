@@ -7,7 +7,14 @@ class AdController
 {
     private $model;
 
-    /** Posiciones validas. Se puede ampliar sin tocar el frontend. */
+    /**
+     * Posiciones que el backend admite al crear o editar.
+     *
+     * 'sidebar' y 'popup' ya no se pintan en el sitio (la barra lateral se
+     * comía el panel y la ventana emergente no la pintaba ningún componente),
+     * pero se siguen aceptando para que los anuncios antiguos se puedan abrir
+     * en el panel y moverlos o borrarlos. No se ofrecen para crear.
+     */
     private const UBICACIONES = ['header', 'sidebar', 'footer', 'popup', 'inline'];
 
     private const PRIORIDADES = [1, 2, 3];

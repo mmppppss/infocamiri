@@ -7,10 +7,17 @@ const api = import.meta.env.VITE_APP_API_URL;
 // Debe coincidir con UBICACIONES en api/controllers/AdController.php
 const UBICACIONES = [
 	{ valor: 'header', etiqueta: 'Cabecera' },
-	{ valor: 'sidebar', etiqueta: 'Barra lateral' },
 	{ valor: 'footer', etiqueta: 'Pie de página' },
 	{ valor: 'inline', etiqueta: 'Dentro del artículo' },
-	{ valor: 'popup', etiqueta: 'Ventana emergente' },
+]
+
+// Huecos que el backend todavía admite pero que el sitio ya no pinta: la barra
+// lateral se comía el panel y la ventana emergente no la pintaba ningún
+// componente. Los anuncios antiguos siguen en la BD y se abren aquí para
+// moverlos o borrarlos, pero ya no se ofrecen para crear.
+const UBICACIONES_RETIRADAS = [
+	{ valor: 'sidebar', etiqueta: 'Barra lateral (ya no se muestra)' },
+	{ valor: 'popup', etiqueta: 'Ventana emergente (ya no se muestra)' },
 ]
 
 const PRIORIDADES = [
@@ -59,6 +66,14 @@ export default function AdForm({ ad, onSaved }) {
 		const { name, value } = e.target
 		setForm((prev) => ({ ...prev, [name]: value }))
 	}
+
+	// Si el anuncio editado vive en un hueco retirado, ese hueco se añade a la
+	// lista marcado: si no, el desplegable acabaría mostrando la primera opción
+	// mientras el formulario sigue guardando el valor viejo.
+	const opcionesUbicacion = [
+		...UBICACIONES,
+		...UBICACIONES_RETIRADAS.filter((u) => editando && u.valor === form.ubicacion),
+	]
 
 	const submit = async (e) => {
 		e.preventDefault()
@@ -154,7 +169,7 @@ export default function AdForm({ ad, onSaved }) {
 					required
 					className="w-full p-2 rounded bg-gray-700 text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
 				>
-					{UBICACIONES.map((u) => (
+					{opcionesUbicacion.map((u) => (
 						<option key={u.valor} value={u.valor}>{u.etiqueta}</option>
 					))}
 				</select>

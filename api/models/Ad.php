@@ -62,10 +62,11 @@ class Ad
     }
 
     /**
-     * Aleatorio sin ORDER BY RAND() a nivel de tabla.
-     * La tecnica es elegir un id aleatorio dentro del rango de ids validos y
-     * buscar a partir de ahi. Con pocos anuncios el resultado es
-     * estadisticamente equivalente y evita un sort completo por consulta.
+     * Devuelve un anuncio aleatorio entre los que cumplen las condiciones.
+     *
+     * No usa ORDER BY RAND(), que ordena la tabla entera en cada petición.
+     * En su lugar cuenta los candidatos y lee el que cae en un desplazamiento
+     * aleatorio: el recuento y el salto salen de un escaneo por índice.
      */
     private function randomWhere(array $params)
     {
@@ -90,40 +91,43 @@ class Ad
 
         $sqlWhere = implode(' AND ', $where);
 
-        // Rango de ids que cumplen las condiciones, para sortear dentro de él
-        $stmt = $this->db->prepare("SELECT MIN(id), MAX(id) FROM anuncios WHERE $sqlWhere");
-        foreach ($binds as $ph => $v) {
-            $stmt->bindValue($ph, $v);
-        }
-        $stmt->execute();
-        $range = $stmt->fetch(PDO::FETCH_NUM);
+        // El sorteo es por OFFSET y no por id. Antes se sorteaba un id dentro
+        // de [MIN(id), MAX(id)] y se tomaba el primer anuncio con id >= al
+        // sorteado. Eso NO reparte por igual: lo que gana es el hueco entre su
+        // id y el del anuncio anterior (con ids 10 y 100, el 100 se llevaba
+        // 90 de cada 91 sorteos; con 2, 9, 40, 41 el 40 se llevaba el 78%).
+        // De ahi el "siempre sale el mismo anuncio" en cuanto se borra uno.
+        // Se reintenta si entre el recuento y la lectura baja un anuncio.
+        for ($intento = 0; $intento < 3; $intento++) {
+            $stmt = $this->db->prepare("SELECT COUNT(*) FROM anuncios WHERE $sqlWhere");
+            foreach ($binds as $ph => $v) {
+                $stmt->bindValue($ph, $v);
+            }
+            $stmt->execute();
+            $total = (int) $stmt->fetchColumn();
 
-        if ($range === false || $range[0] === null || $range[1] === null) {
-            return false;
-        }
+            if ($total === 0) {
+                return false;
+            }
 
-        $min = (int) $range[0];
-        $max = (int) $range[1];
-        $desde = $min + random_int(0, max(0, $max - $min));
+            // OFFSET se interpola con el entero que devuelve random_int, nunca
+            // con datos de entrada. Así no dependemos de que el driver admita
+            // marcadores en LIMIT/OFFSET, que no todas las versiones lo hacen
+            // igual.
+            $offset = random_int(0, $total - 1);
 
-        // Primer intento desde el id sorteado; si no cumple, segundo desde
-        // el principio. Con pocos anuncios basta uno de los dos.
-        for ($i = 0; $i < 2; $i++) {
             $stmt = $this->db->prepare(
-                "SELECT * FROM anuncios WHERE $sqlWhere AND id >= :desde LIMIT 1"
+                "SELECT * FROM anuncios WHERE $sqlWhere ORDER BY id LIMIT 1 OFFSET $offset"
             );
             foreach ($binds as $ph => $v) {
                 $stmt->bindValue($ph, $v);
             }
-            $stmt->bindValue(':desde', $desde, PDO::PARAM_INT);
             $stmt->execute();
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if ($row !== false) {
                 return $row;
             }
-
-            $desde = $min;
         }
 
         return false;

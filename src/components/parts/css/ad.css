@@ -113,16 +113,7 @@
 	color: var(--accent);
 }
 
-/* En el panel lateral el anuncio va estrecho: la imagen grande estorba. */
-.sidebar .ad {
-	margin: 1rem 0;
-	padding: 1rem;
-}
-
-.sidebar .ad-prio-1 .ad-img {
-	max-width: 100%;
-}
-
+/* ── Prioridad 1 en horizontal a partir de 640px ──────────────────────────── */
 @media (min-width: 640px) {
 	.ad-prio-1 {
 		flex-direction: row;
