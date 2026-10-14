@@ -74,9 +74,18 @@ class AdController
             return false;
         }
 
-        if ($p['enlace'] !== '' && !filter_var($p['enlace'], FILTER_VALIDATE_URL)) {
-            // solo si parece un enlace; si es relativo (ej. /pagina) se acepta
-            if (strpos($p['enlace'], '/') !== 0) {
+        if ($p['enlace'] !== '' && strpos($p['enlace'], '/') !== 0) {
+            // Absoluto: parse_url, no FILTER_VALIDATE_URL. El filtro de PHP
+            // rechaza cualquier URL con caracteres no ASCII en el query
+            // string (¡, ¿, ó, é), que es justo lo que llevan los enlaces
+            // de WhatsApp (wa.me/text=¡Hola!) → daba "El enlace no es valido".
+            // parse_url no impone esa restricción y además descarta
+            // javascript: y file://, que FILTER_VALIDATE_URL acepta.
+            $partes = parse_url($p['enlace']);
+            $esquema = is_array($partes) ? strtolower((string) ($partes['scheme'] ?? '')) : '';
+            $host    = is_array($partes) ? (string) ($partes['host'] ?? '') : '';
+
+            if ($partes === false || $host === '' || !in_array($esquema, ['http', 'https'], true)) {
                 http_response_code(422);
                 echo json_encode(['status' => 'error', 'message' => 'El enlace no es valido']);
                 return false;

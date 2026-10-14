@@ -75,17 +75,25 @@ class Ad
             '(fecha_fin IS NULL OR fecha_fin >= CURDATE())',
         ];
 
-        foreach (array_keys($params) as $key) {
-            // el nombre del placeholder lleva los dos puntos; la columna no
-            $where[] = str_replace(':', '', $key) . ' = ' . $key;
+        // Las claves llegan SIN dos puntos (['ubicacion' => 'header']) pero el
+        // placeholder PDO sí los necesita. Antes se hacía str_replace sobre una
+        // clave que nunca los traía, con lo que el WHERE quedaba
+        // "ubicacion = ubicacion" (columna contra columna, siempre verdadero)
+        // y el bindValue fallaba con SQLSTATE[HY093]: Invalid parameter number.
+        // El endpoint devolvía 500 y el frontend no pintaba ningún anuncio.
+        $binds = [];
+        foreach ($params as $columna => $valor) {
+            $columna = str_replace(':', '', (string) $columna);
+            $where[] = "{$columna} = :{$columna}";
+            $binds[':' . $columna] = $valor;
         }
 
         $sqlWhere = implode(' AND ', $where);
 
         // Rango de ids que cumplen las condiciones, para sortear dentro de él
         $stmt = $this->db->prepare("SELECT MIN(id), MAX(id) FROM anuncios WHERE $sqlWhere");
-        foreach ($params as $k => $v) {
-            $stmt->bindValue($k, $v);
+        foreach ($binds as $ph => $v) {
+            $stmt->bindValue($ph, $v);
         }
         $stmt->execute();
         $range = $stmt->fetch(PDO::FETCH_NUM);
@@ -104,8 +112,8 @@ class Ad
             $stmt = $this->db->prepare(
                 "SELECT * FROM anuncios WHERE $sqlWhere AND id >= :desde LIMIT 1"
             );
-            foreach ($params as $k => $v) {
-                $stmt->bindValue($k, $v);
+            foreach ($binds as $ph => $v) {
+                $stmt->bindValue($ph, $v);
             }
             $stmt->bindValue(':desde', $desde, PDO::PARAM_INT);
             $stmt->execute();

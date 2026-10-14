@@ -72,12 +72,9 @@ $mimeTypes = [
 ];
 
 // ── /sitemap.xml y /robots.txt ──────────────────────────────────────────────
-// Se resuelven aquí y no con reglas de reescritura, por dos motivos:
-//   1. En producción el catch-all de SPA (index.php?l=...) se come estas
-//      rutas antes de que lleguen a api/sitemap.php.
-//   2. Reescribir hacia api/ choca con el bloqueo de api/.htaccess
-//      (RewriteRule ^sitemap\.php$ - [F]), que devolvería un 403.
-// Un require interno no pasa por esas reglas.
+// Se resuelven aquí y no con reglas de reescritura: el catch-all de SPA
+// (api/index.php?l=...) se come estas rutas antes de que lleguen a
+// api/sitemap.php. Un require interno no pasa por la reescritura.
 if ($enlace === 'sitemap.xml') {
 	$rutaSitemap = $raiz . '/api/sitemap.php';
 	if (is_file($rutaSitemap)) {

@@ -12,8 +12,9 @@
 
     # ── sitemap y robots ───────────────────────────────────────────────────
     # No hay regla: los resuelve el shell SEO (api/index.php) con un require
-    # interno. Reescribir a api/sitemap.php choca con api/.htaccess, que
-    # bloquea ese fichero con - [F] (devolvería un 403).
+    # interno de api/sitemap.php. Un RewriteRule hacia api/ además no llegaría
+    # a ejecutarse, porque la regla de abajo (RewriteRule ^api/ - [L]) ya deja
+    # pasar /api/ sin reescribir.
 
     # ── API: /api/public/index.php/... ────────────────────────────────────
     # En desarrollo con Vite el panel llama a la URL completa, así que se
