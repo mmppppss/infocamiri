@@ -27,8 +27,6 @@ INSERT IGNORE INTO `categorias` (`nombre`, `slug`) VALUES
   ('Deportes','deportes'),
   ('Cultura','cultura'),
   ('Economia','economia'),
-  ('Programacion','programacion'),
-  ('Ciberseguridad','ciberseguridad'),
   ('Otro','otro');
 
 
