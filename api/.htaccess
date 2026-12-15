@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# No modificar archivos o directorios existentes
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Redirigir las rutas al index.php de /api
+RewriteRule ^ index.php [QSA,L]

@@ -1,59 +1,37 @@
 <?php
+
 declare(strict_types=1);
 
-/**
- * Punto de entrada de la API.
- * La API vive en el mismo dominio que el sitio y el panel, asi que el CORS
- * solo hace falta para desarrollo local. Nunca se envia '*' porque las
- * peticiones del panel viajan con credenciales (cookies de sesion).
- */
+require dirname(__DIR__) . '/bootstrap.php';
 
-// parse_ini_file() no se usa aquí: rompe con los comentarios del .env que
-// contienen paréntesis o dos puntos. Database::loadEnv() los ignora.
-require_once __DIR__ . '/../config/database.php';
-$dotenv = Database::loadEnv(__DIR__ . '/../.env');
+use App\Core\Request;
+use App\Core\Response;
+use App\Core\Router;
 
-// ── CORS: solo si el origen esta en la lista blanca ────────────────────────
-$origenes = array_filter(array_map('trim', explode(
-    ',',
-    (string) ($dotenv['API_ALLOWED_ORIGINS'] ?? '')
-)));
+api_cors_headers();
 
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($origin !== '' && in_array($origin, $origenes, true)) {
-    header('Access-Control-Allow-Origin: ' . $origin);
-    header('Access-Control-Allow-Credentials: true');
-    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
-    header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-    header('Vary: Origin');
-}
-
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+$method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+if ($method === 'OPTIONS') {
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    $allowed = array_filter(array_map('trim', explode(',', App\Core\Config::get('CORS_ALLOWED_ORIGINS', ''))));
+    if (is_string($origin) && $origin !== '' && in_array($origin, $allowed, true)) {
+        http_response_code(204);
+        exit;
+    }
+    // Even without CORS origin, respond 204 for OPTIONS to be safe.
     http_response_code(204);
     exit;
 }
 
-header('Content-Type: application/json; charset=utf-8');
-header('X-Content-Type-Options: nosniff');
-header('X-Frame-Options: DENY');
-header('Referrer-Policy: same-origin');
+$request = Request::fromGlobals();
+$routes = require dirname(__DIR__) . '/routes.php';
+$router = new Router($routes);
 
-// ── Sesion endurecida ──────────────────────────────────────────────────────
-$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-      || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-
-// secure solo en HTTPS: si lo activamos en HTTP plano, la cookie nunca viaja
-// y el panel deja de poder iniciar sesion.
-session_set_cookie_params(0, '/', '', $https, true);
-
-// Solo PHP >= 7.3 honors esto. En 7.2 se ignora en silencio, pero los
-// navegadores modernos aplican Lax por defecto.
-ini_set('session.use_strict_mode', '1');
-ini_set('session.cookie_httponly', '1');
-ini_set('session.cookie_samesite', 'Lax');
-ini_set('session.gc_maxlifetime', '7200');
-
-session_name('webmps_sess'); // no regalar el nombre "PHPSESSID"
-session_start();
-
-require_once __DIR__ . '/../routes/web.php';
+try {
+    $router->dispatch($request);
+} catch (App\Core\HttpException $e) {
+    Response::error($e->getStatus(), $e->getErrorCode(), $e->getMessage(), $e->getDetails());
+} catch (Throwable $e) {
+    error_log('Unhandled error: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+    Response::error(500, 'INTERNAL_ERROR', 'Error interno del servidor.');
+}
