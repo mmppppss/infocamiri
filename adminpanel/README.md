@@ -1,7 +1,9 @@
 # Panel de administración
 
 Panel de NotiRed construido con Preact 10, Vite 6, Tailwind CSS 4 y
-`react-markdown`. Consume la API de `api/` en el mismo origen mediante proxy.
+`react-markdown`. Consume la API configurada en su propio `adminpanel/.env`
+(puede estar en el mismo origen o en otro dominio, como
+`https://notired.alwaysdata.net/api/v1/`).
 
 ## Desarrollo
 
@@ -21,8 +23,9 @@ pnpm install
 pnpm dev
 ```
 
-Abrir <http://localhost:5174>. Vite hace proxy de `/api` al puerto 8000 y de
-`/media` al 8001, así que la sesión viaja como cookie del mismo origen.
+Abrir <http://localhost:5174>. Si `VITE_API_BASE` es relativa (`/api/v1`),
+Vite hace proxy de `/api` al puerto 8000 y de `/media` al 8001. Si es absoluta,
+el navegador llama directamente al dominio configurado.
 
 La API necesita la extensión GD de PHP con soporte WebP para convertir las
 imágenes subidas. Si el servidor no la tiene, solo se aceptan archivos WebP ya
@@ -38,20 +41,22 @@ Usuarios de prueba locales:
 
 ## Variables de entorno
 
-`.env` (no se versiona) y `.env.example`:
+El panel lee su propio `adminpanel/.env` (no el `.env` de la raíz ni
+`api/.env`). Copia `adminpanel/.env.example` a `adminpanel/.env`:
 
 ```ini
-VITE_API_BASE=/api/v1
-VITE_MEDIA_BASE=/media
-VITE_SITE_URL=http://camiri.localhost:5173
+VITE_API_BASE=https://notired.alwaysdata.net/api/v1/
+VITE_MEDIA_BASE=https://notired.alwaysdata.net/media
+VITE_SITE_URL=https://camiri.mpps.qzz.io/
 ```
 
-- `VITE_API_BASE`: base de la API. Relativa para pasar por el proxy.
-- `VITE_MEDIA_BASE`: base pública de las imágenes subidas.
-- `VITE_SITE_URL`: sitio público. Se usa para «Ver sitio» y para insertar las
-  imágenes del artículo con URL absoluta (`https://…/media/…`). En producción
-  debe ser el dominio público de la ciudad; si se deja vacío se usa el origen
-  actual.
+- `VITE_API_BASE`: base de la API. Absoluta si está en otro dominio; relativa
+  (`/api/v1`) si se usa el proxy del mismo origen.
+- `VITE_MEDIA_BASE`: base pública de las imágenes subidas. Si el API está en
+  otro dominio debe ser absoluta para que las miniaturas y las imágenes
+  insertadas carguen.
+- `VITE_SITE_URL`: sitio público para el enlace «Ver sitio». Si se deja vacío
+  se usa el origen actual.
 
 ## Build
 
@@ -62,20 +67,23 @@ pnpm build
 Genera `dist/`. El panel usa un router por hash (`#/articulos`), así que se
 puede servir desde un subdirectorio sin reglas de rewrite.
 
-Antes de compilar para producción, ajusta `VITE_SITE_URL` al dominio público de
-la ciudad. Es el valor que se escribe en las imágenes insertadas en los
-artículos (`https://…/media/…`).
+Antes de compilar para producción, ajusta `VITE_API_BASE`, `VITE_MEDIA_BASE` y
+`VITE_SITE_URL` en `adminpanel/.env`. Las imágenes insertadas en los artículos
+se guardan con la URL absoluta de `VITE_MEDIA_BASE`/`MEDIA_URL`
+(`https://notired.alwaysdata.net/media/…`).
 
 ## Producción
 
-Servir `dist/` y poner un reverse proxy del mismo origen:
+Servir `dist/` (habitualmente en `/panel/`). El panel puede llamar
+directamente al API de otro dominio (`VITE_API_BASE` absoluta):
 
-- `/api/*` → front controller de PHP;
-- `/media/*` → directorio `media/` del repositorio.
+- en el API, añade el origen del panel a `CORS_ALLOWED_ORIGINS`;
+- usa `SESSION_SECURE=true` y `SESSION_SAME_SITE=None` para que la cookie de
+  sesión viaje entre orígenes;
+- configura `MEDIA_URL` con la URL pública absoluta de las imágenes.
 
-Con TLS, la cookie de sesión debe ir con `Secure`. Si el panel y la API quedan
-en dominios distintos, hay que ajustar `SESSION_DOMAIN` y
-`CORS_ALLOWED_ORIGINS`; la opción recomendada es mismo origen.
+La alternativa de mismo origen es poner un reverse proxy para `/api/*` y
+`/media/*` y dejar `VITE_API_BASE=/api/v1`.
 
 ## Rutas del panel
 
@@ -120,8 +128,9 @@ en dominios distintos, hay que ajustar `SESSION_DOMAIN` y
 - JPG, PNG, WebP o GIF;
 - el servidor convierte a WebP;
 - el admin elige ciudad o nacional; el editor sube siempre a su ciudad;
-- se guarda `data.path` (`media/ciudad/archivo.webp`) y se previsualiza con
-  `data.url` (`/media/ciudad/archivo.webp`).
+- se guarda `data.path` (con `MEDIA_URL` absoluta será
+  `https://notired.alwaysdata.net/media/ciudad/archivo.webp`) y se previsualiza con
+  `data.url`.
 
 `GET /api/v1/admin/uploads?ciudad_id=…` devuelve las imágenes ya subidas de esa
 ciudad (máximo 200, las más recientes primero). El editor no necesita enviar

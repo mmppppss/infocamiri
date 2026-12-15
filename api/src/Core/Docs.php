@@ -20,6 +20,10 @@ final class Docs
         $lines[] = '  camiri.localhost     -> camiri (local)';
         $lines[] = '  localhost            -> DEFAULT_CITY (local)';
         $lines[] = '';
+        $lines[] = 'Si el API está en otro dominio, envía la ciudad explícitamente:';
+        $lines[] = '  ?ciudad=camiri       (query, petición CORS simple sin preflight)';
+        $lines[] = '  X-City: camiri       (cabecera, requiere preflight)';
+        $lines[] = '';
         $lines[] = 'Formato:';
         $lines[] = '  - JSON en /api/v1/* (excepto esta documentación)';
         $lines[] = '  - Esta documentación: text/plain; charset=utf-8';
@@ -91,6 +95,7 @@ final class Docs
         $lines[] = '  curl -H "Host: camiri.localhost" http://127.0.0.1:8000/api/v1/site';
         $lines[] = '  curl -H "Host: camiri.localhost" http://127.0.0.1:8000/api/v1/articles?page=1&per_page=20';
         $lines[] = '  curl -H "Host: robore.localhost" http://127.0.0.1:8000/api/v1/articles?scope=nacional';
+        $lines[] = '  curl "https://notired.alwaysdata.net/api/v1/articles?ciudad=camiri"';
         $lines[] = '  curl -i -c cookies.txt -X POST http://127.0.0.1:8000/api/v1/login \\';
         $lines[] = '    -H "Content-Type: application/json" \\';
         $lines[] = '    -d \'{"username":"editor_camiri","password":"cambiar_esto_ya"}\'';

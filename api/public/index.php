@@ -12,13 +12,7 @@ api_cors_headers();
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 if ($method === 'OPTIONS') {
-    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-    $allowed = array_filter(array_map('trim', explode(',', App\Core\Config::get('CORS_ALLOWED_ORIGINS', ''))));
-    if (is_string($origin) && $origin !== '' && in_array($origin, $allowed, true)) {
-        http_response_code(204);
-        exit;
-    }
-    // Even without CORS origin, respond 204 for OPTIONS to be safe.
+    // api_cors_headers() ya emitió los encabezados si el origen está permitido.
     http_response_code(204);
     exit;
 }

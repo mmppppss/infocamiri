@@ -35,9 +35,13 @@ export function formatDateTime(value) {
 /** Convierte `media/ciudad/archivo.webp` en una URL servible. */
 export function mediaUrl(path) {
   if (!path) return ''
-  if (/^(https?:)?\/\//.test(path) || path.startsWith('/')) return path
-  const base = (import.meta.env.VITE_MEDIA_BASE || '/media').replace(/\/$/, '')
-  return `${base}/${path.replace(/^media\//, '')}`
+  const raw = String(path).trim()
+  if (!raw) return ''
+  if (/^(https?:)?\/\//.test(raw) || raw.startsWith('data:')) return raw
+  const base = (import.meta.env.VITE_MEDIA_BASE || '/media').replace(/\/+$/, '')
+  if (raw.startsWith('/media/')) return `${base}/${raw.slice('/media/'.length)}`
+  if (raw.startsWith('/')) return raw
+  return `${base}/${raw.replace(/^media\//, '')}`
 }
 
 /**

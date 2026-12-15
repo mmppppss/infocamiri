@@ -15,6 +15,14 @@ final class Auth
         $secure = Config::bool('SESSION_SECURE', false);
         $domain = Config::get('SESSION_DOMAIN', '');
         $name = Config::get('SESSION_NAME', 'notired_sess');
+        $sameSite = ucfirst(strtolower(trim(Config::get('SESSION_SAME_SITE', 'Lax'))));
+        if (!in_array($sameSite, ['Lax', 'Strict', 'None'], true)) {
+            $sameSite = 'Lax';
+        }
+        // Los navegadores solo aceptan SameSite=None en cookies Secure.
+        if ($sameSite === 'None') {
+            $secure = true;
+        }
 
         session_name($name);
         session_set_cookie_params([
@@ -23,7 +31,7 @@ final class Auth
             'domain' => $domain !== '' ? $domain : '',
             'secure' => $secure,
             'httponly' => true,
-            'samesite' => 'Lax',
+            'samesite' => $sameSite,
         ]);
         session_start();
     }

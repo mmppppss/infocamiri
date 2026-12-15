@@ -18,6 +18,23 @@ final class Tenant
             return;
         }
         self::$resolved = true;
+
+        // Cuando el API y el sitio están en dominios distintos, el navegador
+        // no puede mandar el Host de la ciudad: el frontend envía la ciudad en
+        // `X-City` (o `?ciudad=`). Si no llega, se mantiene la resolución por
+        // Host/subdominio del mismo origen.
+        $requested = strtolower(trim($request->header('X-City')));
+        if ($requested === '') {
+            $requested = strtolower(trim((string) $request->query('ciudad', '')));
+        }
+        if ($requested !== '') {
+            if (preg_match('/^[a-z0-9][a-z0-9-]{0,59}$/', $requested) !== 1) {
+                throw new HttpException(404, 'CITY_NOT_FOUND', 'Ciudad no encontrada o inactiva.');
+            }
+            self::$city = self::findCity($requested);
+            return;
+        }
+
         self::$city = self::resolve($request->host());
     }
 

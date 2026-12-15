@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import siteConfig from '@site';
-import { getSite, mediaUrl } from '../../api';
+import { API_BASE_URL, DETECTED_CITY, getSite, mediaUrl } from '../../api';
 
 /**
  * Identidad global de reserva, leída de site.config.json.
@@ -25,6 +25,9 @@ function buildSite(city) {
 	return {
 		...siteConfig,
 		ciudad: city,
+		ciudadSlug: city?.slug || DETECTED_CITY || '',
+		detectedCity: DETECTED_CITY,
+		apiBase: API_BASE_URL,
 		nombre,
 		titulo: fill(siteConfig.tituloPlantilla, nombre) || siteConfig.titulo || nombre,
 		descripcion:
@@ -196,22 +199,42 @@ function updateMeta(site) {
 	if (icon) icon.setAttribute('href', site.favicon);
 }
 
-const SiteContext = createContext(buildSite(null));
+const defaultSite = { ...buildSite(null), apiError: '' };
+const SiteContext = createContext(defaultSite);
 
 export function SiteProvider({ children }) {
 	const [city, setCity] = useState(null);
-	const site = useMemo(() => buildSite(city), [city]);
+	const [apiError, setApiError] = useState('');
+	const site = useMemo(() => ({ ...buildSite(city), apiError }), [city, apiError]);
 
 	useEffect(() => {
 		const controller = new AbortController();
 
 		getSite(controller.signal)
 			.then((data) => {
-				if (data?.city) setCity(data.city);
+				if (data?.city) {
+					setCity(data.city);
+					setApiError('');
+				}
 			})
 			.catch((error) => {
 				if (error.name !== 'AbortError') {
-					console.error('No se pudo cargar la ciudad:', error);
+					console.error(
+						`No se pudo cargar la ciudad «${DETECTED_CITY || '—'}» desde ${API_BASE_URL}:`,
+						error
+					);
+					let message = error?.message || 'Error de conexión';
+					// Si el navegador bloquea la respuesta (CORS) por la verificación
+					// JavaScript de un hosting gratuito, el error solo dice
+					// "NetworkError"; añadimos una pista para el diagnóstico.
+					const crossOrigin =
+						/^https?:\/\//i.test(API_BASE_URL) &&
+						typeof window !== 'undefined' &&
+						new URL(API_BASE_URL).origin !== window.location.origin;
+					if (crossOrigin && error?.name === 'TypeError') {
+						message += ' (revisa CORS o la verificación JavaScript del hosting del API)';
+					}
+					setApiError(message);
 				}
 			});
 
@@ -223,7 +246,19 @@ export function SiteProvider({ children }) {
 		updateMeta(site);
 	}, [site]);
 
-	return <SiteContext.Provider value={site}>{children}</SiteContext.Provider>;
+	return (
+		<SiteContext.Provider value={site}>
+			{apiError && (
+				<div className="site-api-error" role="alert">
+					<strong>No se pudo conectar con la API.</strong>{' '}
+					Ciudad detectada: <code>{DETECTED_CITY || '—'}</code>
+					{' · '}API: <code>{API_BASE_URL}</code>
+					{' · '}Error: {apiError}
+				</div>
+			)}
+			{children}
+		</SiteContext.Provider>
+	);
 }
 
 export function useSite() {

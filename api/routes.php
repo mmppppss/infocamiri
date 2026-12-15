@@ -23,8 +23,8 @@ return [
 
     // Público
     new Route('GET', '/api/v1/health', [SiteController::class, 'health'], false, false, false, 'Estado del servicio.'),
-    new Route('GET', '/api/v1/site', [SiteController::class, 'show'], false, false, true, 'Configuración de la ciudad resuelta por Host.'),
-    new Route('GET', '/api/v1/articles', [ArticleController::class, 'index'], false, false, true, 'Lista artículos publicados de la ciudad y nacionales.', ['page', 'per_page', 'q', 'categoria', 'destacado', 'scope'], 'curl -H "Host: camiri.localhost" http://127.0.0.1:8000/api/v1/articles'),
+    new Route('GET', '/api/v1/site', [SiteController::class, 'show'], false, false, true, 'Configuración de la ciudad resuelta por Host, X-City o ?ciudad=.'),
+    new Route('GET', '/api/v1/articles', [ArticleController::class, 'index'], false, false, true, 'Lista artículos publicados de la ciudad y nacionales.', ['page', 'per_page', 'q', 'categoria', 'destacado', 'scope'], 'curl "http://127.0.0.1:8000/api/v1/articles?ciudad=camiri"'),
     new Route('GET', '/api/v1/articles/{slug}', [ArticleController::class, 'show'], false, false, true, 'Detalle de artículo publicado por slug.'),
     new Route('GET', '/api/v1/articles/{slug}/comments', [CommentController::class, 'index'], false, false, true, 'Comentarios aprobados de un artículo.'),
     new Route('POST', '/api/v1/articles/{slug}/comments', [CommentController::class, 'store'], false, false, true, 'Publica un comentario (autoaprobado por ahora).'),

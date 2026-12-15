@@ -27,7 +27,44 @@ php -S 127.0.0.1:8000 -t public public/index.php
 php -S 127.0.0.1:8001 -t ../media
 ```
 
-El sitio público (Vite) proxya `/api` al puerto 8000 y `/media` al 8001.
+Cada parte tiene su propio `.env`: el API lee solo `api/.env`, el sitio `.env`
+de la raíz y el panel `adminpanel/.env`.
+
+El sitio público (Vite) proxya `/api` al puerto 8000 y `/media` al 8001
+cuando `VITE_API_BASE`/`VITE_MEDIA_BASE` son relativas. Si en el `.env` del
+sitio se configura una URL absoluta como `https://notired.alwaysdata.net/api/v1/`, el
+navegador llama directamente a ese dominio.
+
+En producción, si el API está en otro dominio que el sitio/panel:
+
+- añade los orígenes del sitio y del panel a `CORS_ALLOWED_ORIGINS` en
+  `api/.env`. Admite orígenes exactos (`https://camiri.mpps.qzz.io`) o
+  comodines de subdominio (`https://*.mpps.qzz.io`); se ignoran la barra final
+  y los espacios;
+- usa `SESSION_SECURE=true` y `SESSION_SAME_SITE=None` para que la cookie de
+  sesión viaje entre orígenes;
+- configura `MEDIA_URL=https://tu-api.example/media` (URL absoluta) para que
+  las imágenes subidas se vean desde el panel y desde el sitio;
+- el sitio envía la ciudad en `?ciudad=camiri` (deducida del subdominio; es
+  una petición CORS simple, sin preflight); el API también acepta la cabecera
+  `X-City` y la resolución por `Host`.
+
+Para comprobar el CORS en producción:
+
+```bash
+curl -i -H "Origin: https://camiri.mpps.qzz.io" \
+  "https://notired.alwaysdata.net/api/v1/site?ciudad=camiri"
+```
+
+La respuesta debe incluir
+`Access-Control-Allow-Origin: https://camiri.mpps.qzz.io`.
+
+> **Importante:** los hostings gratuitos tipo InfinityFree/iFastNet añaden
+> una verificación JavaScript obligatoria (`aes.js` + cookie `__test`) que
+> intercepta todas las URLs antes de llegar al PHP y no se puede desactivar.
+> Esa página HTML no lleva cabeceras CORS, así que bloquea las peticiones
+> desde otro dominio. Por eso el API de producción está en alwaysdata, que no
+> aplica esa verificación.
 
 ## Documentación
 

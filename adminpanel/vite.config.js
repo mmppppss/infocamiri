@@ -40,6 +40,7 @@ function siteMeta(config) {
 export default defineConfig({
   plugins: [preact(), tailwindcss(), siteMeta(site)],
   base: './',
+  // El panel lee su propio adminpanel/.env (no el .env del sitio).
   server: {
     port: 5174,
     strictPort: true,

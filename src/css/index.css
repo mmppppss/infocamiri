@@ -146,6 +146,23 @@ form > input {
 	color: var(--fg-muted);
 }
 
+/* Aviso visible solo si falla la carga de la ciudad/API. Indica la ciudad
+   detectada y la URL configurada para poder diagnosticar CORS o dominio. */
+.site-api-error {
+	padding: 0.65rem 1rem;
+	text-align: center;
+	font-size: 0.82rem;
+	line-height: 1.4;
+	color: var(--fg);
+	background: color-mix(in srgb, var(--accent-2) 18%, var(--bg-soft));
+	border-bottom: 1px solid var(--border-strong);
+}
+
+.site-api-error code {
+	font-family: monospace;
+	font-size: 0.95em;
+}
+
 /* El botón de compartir hereda los estilos globales de `button`, que lo
    pintaban como un botón de envío. */
 .share-link {

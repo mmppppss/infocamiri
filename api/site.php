@@ -49,6 +49,33 @@ function absolute_url(string $base, string $path): string
     return rtrim($base, '/') . '/' . ltrim($path, '/');
 }
 
+/**
+ * URL absoluta de una imagen del artículo/ciudad. Las rutas bajo `media/`
+ * pueden vivir en otro dominio (el del API): si MEDIA_URL de api/.env es
+ * absoluta se usa esa base; el resto de recursos propios (/brand/…) sigue el
+ * dominio público actual.
+ */
+function media_absolute_url(string $siteBase, string $path): string
+{
+    $path = trim($path);
+    if ($path === '') {
+        return '';
+    }
+    if (preg_match('#^https?://#i', $path) === 1) {
+        return $path;
+    }
+
+    $normalized = ltrim($path, '/');
+    if (str_starts_with($normalized, 'media/')) {
+        $mediaBase = rtrim(Config::get('MEDIA_URL', '/media'), '/');
+        if (preg_match('#^https?://#i', $mediaBase) === 1) {
+            return $mediaBase . '/' . substr($normalized, strlen('media/'));
+        }
+    }
+
+    return absolute_url($siteBase, $path);
+}
+
 /** @return array{0:int,1:int,2:int} */
 function theme_hex_rgb(string $hex): array
 {
@@ -313,9 +340,9 @@ $primary = (string) (($city['color_primary'] ?? '') !== '' ? $city['color_primar
 $secondary = (string) (($city['color_secondary'] ?? '') !== '' ? $city['color_secondary'] : Site::get('colorSecundario', '#0ea5e9'));
 
 $logoPath = (string) (($city['logo_url'] ?? '') !== '' ? $city['logo_url'] : Site::get('imagenPorDefecto', '/brand/logo.webp'));
-$logo = absolute_url($baseUrl, $logoPath);
-$favicon = absolute_url($baseUrl, (string) Site::get('favicon', '/brand/favicon.webp'));
-$shareImage = absolute_url($baseUrl, (string) Site::get('imagenCompartir', '/brand/logo-og.webp'));
+$logo = media_absolute_url($baseUrl, $logoPath);
+$favicon = media_absolute_url($baseUrl, (string) Site::get('favicon', '/brand/favicon.webp'));
+$shareImage = media_absolute_url($baseUrl, (string) Site::get('imagenCompartir', '/brand/logo-og.webp'));
 
 $esPortada = ($enlace === '' || $enlace === 'index.html');
 $es404 = $tenantError !== null;
@@ -360,7 +387,7 @@ if ($es404) {
     }
     $url = $baseUrl . '/' . rawurlencode((string) $articulo['enlace']);
     $imagen = (string) ($articulo['img'] ?? '') !== ''
-        ? absolute_url($baseUrl, (string) $articulo['img'])
+        ? media_absolute_url($baseUrl, (string) $articulo['img'])
         : $shareImage;
     $autor = (string) ($articulo['autor'] ?? '') !== '' ? (string) $articulo['autor'] : $siteName;
     $categoria = (string) ($articulo['categoria_nombre'] ?? '');

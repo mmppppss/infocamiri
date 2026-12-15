@@ -27,9 +27,35 @@
 	z-index: 70;
 }
 
-/* Tercera columna vacía: equilibra la del botón. */
-.menu::after {
-	content: '';
+/* Tercera columna: indicador visible de la ciudad resuelta/detectada. */
+.city-indicator {
+	justify-self: end;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	padding: 3px 8px;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	font-size: 0.72rem;
+	line-height: 1.2;
+	color: var(--fg-muted);
+	background: var(--glass-bg, var(--bg-soft));
+}
+
+.city-indicator.is-error {
+	border-color: var(--accent-2);
+	color: var(--accent-2);
+}
+
+.city-indicator-label {
+	opacity: 0.75;
+}
+
+@media (max-width: 640px) {
+	.city-indicator-label {
+		display: none;
+	}
 }
 
 /* El botón del menú no tenía fondo ni borde: el navegador le pintaba el

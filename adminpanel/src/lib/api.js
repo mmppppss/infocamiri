@@ -1,4 +1,4 @@
-const API_BASE = (import.meta.env.VITE_API_BASE || '/api/v1').replace(/\/$/, '')
+const API_BASE = (import.meta.env.VITE_API_BASE || '/api/v1').replace(/\/+$/, '')
 
 /** Error de la API con el código y los detalles de validación. */
 export class ApiError extends Error {

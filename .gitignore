@@ -4,6 +4,9 @@ dist
 dist-ssr
 .vite
 
+# Estado local de Wrangler
+.wrangler
+
 # Logs
 logs
 *.log
