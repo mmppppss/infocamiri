@@ -23,7 +23,7 @@ tar \
   --exclude='api/tests' \
   -czf - api | ssh notired@ssh-notired.alwaysdata.net 'tar -xzf - -C ~/www'
 ```
-
+o subir directamente por scp a /home/notired/www/api
 El `.env` de producción ya está en el servidor. No subir el `.env` local.
 
 Comprobar:
