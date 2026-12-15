@@ -1,24 +1,23 @@
 # ─────────────────────────────────────────────────────────────────────────────
 #  reglas de reescritura
 #
-# El hosting compartido usa Apache. Este archivo hace tres cosas:
-#   1. enruta /mi-articulo al shell de SEO (api/index.php)
-#   2. enruta las llamadas de la API
+# El hosting compartido usa Apache. Este archivo hace cuatro cosas:
+#   1. enruta /api/v1/... al front controller del API
+#   2. enruta /mi-articulo y el resto al shell de SEO (api/site.php)
 #   3. protege el directorio api/ y el panel
+#   4. deja pasar los estáticos reales (assets, brand, media, panel…)
 # ─────────────────────────────────────────────────────────────────────────────
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # ── sitemap y robots ───────────────────────────────────────────────────
-    # No hay regla: los resuelve el shell SEO (api/index.php) con un require
-    # interno de api/sitemap.php. Un RewriteRule hacia api/ además no llegaría
-    # a ejecutarse, porque la regla de abajo (RewriteRule ^api/ - [L]) ya deja
-    # pasar /api/ sin reescribir.
+    # ── API v1 ────────────────────────────────────────────────────────────
+    # El sitio y el panel llaman a /api/v1 desde el mismo origen. La regla
+    # tiene que ir antes del pase general de /api/.
+    RewriteRule ^api/v1(/.*)?$ api/public/index.php [L,QSA]
 
-    # ── API: /api/public/index.php/... ────────────────────────────────────
-    # En desarrollo con Vite el panel llama a la URL completa, así que se
-    # deja pasar /api/ sin reescribir.
+    # Resto de /api/: se deja pasar tal cual (compatibilidad con la ruta
+    # antigua /api/public/index.php/...).
     RewriteRule ^api/ - [L]
 
     # ── Panel de administración ───────────────────────────────────────────
@@ -30,8 +29,9 @@
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
 
-    # ── Todo lo demás es un slug de artículo ──────────────────────────────
-    RewriteRule ^ api/index.php [L,QSA]
+    # ── Todo lo demás es el sitio público (portada o artículo) ────────────
+    # api/site.php inyecta el SEO por ciudad/artículo y sirve el bundle.
+    RewriteRule ^ api/site.php [L,QSA]
 </IfModule>
 
 # ── Compresión ──────────────────────────────────────────────────────────────
@@ -44,8 +44,7 @@
 # ── Caché de estáticos ──────────────────────────────────────────────────────
 <IfModule mod_expires.c>
     ExpiresActive On
-    # index.html nunca se cachea: si no, tras un deploy los usuarios siguen
-    # viendo el bundle viejo hasta que expire
+    # El HTML lo genera api/site.php con Cache-Control: no-cache; no se cachea
     ExpiresByType text/html "access plus 0 seconds"
     ExpiresByType application/javascript "access plus 1 year"
     ExpiresByType text/css "access plus 1 year"
@@ -61,8 +60,7 @@
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
 
-    # El panel es solo HTTPS y no necesita estar embebido
-    <FilesMatch "\.(php)$">
+    <FilesMatch "\.php$">
         Header always set X-Frame-Options "DENY"
     </FilesMatch>
 </IfModule>

@@ -1,20 +1,17 @@
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import fs from 'fs'
 
 /**
- * site.config.json es la ÚNICA fuente de identidad del sitio.
+ * site.config.json es la identidad GLOBAL y de reserva del sitio.
  *
- * Antes el nombre, el título y las keywords vivían duplicados en cuatro
- * sitios (src/config.json, .env, api/.env y literales en el PHP), así que
- * cambiar el nombre del sitio obligaba a editar varios archivos y era fácil
- * que el SEO acabara publicando un nombre distinto del que mostraba la web.
+ * La identidad visible (nombre, título, colores y logo) de cada ciudad llega
+ * del API (`GET /api/v1/site`, resuelto por Host). Este archivo define la
+ * plantilla de esos textos y los valores con los que arranca la web mientras
+ * responde el API, además de las redes y el sitemap del shell PHP.
  *
- * Ahora:
- *   - el frontend lo lee por `import site from '../../site.config.json'`
- *   - el PHP lo lee en tiempo de ejecución (api/config/site.php)
- *   - index.html no escribe ningún nombre: este plugin lo inyecta desde la
- *     propia configuración (ver `metasSitio`).
+ * index.html no escribe ningún nombre: este plugin lo inyecta desde la
+ * propia configuración (ver `metasSitio`).
  */
 const site = JSON.parse(fs.readFileSync('./site.config.json', 'utf8'))
 
@@ -78,9 +75,7 @@ function metasSitio(cfg) {
 	}
 }
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, '.', '')
-
+export default defineConfig(() => {
   return {
     plugins: [react(), metasSitio(site)],
 
@@ -91,8 +86,25 @@ export default defineConfig(({ mode }) => {
       },
     },
 
+    server: {
+      // En desarrollo la ciudad se resuelve por Host, igual que en producción.
+      // changeOrigin se deja en false para que llegue `robore.localhost` al API
+      // y el tenant sea Roboré, no el DEFAULT_CITY.
+      proxy: {
+        '/api': {
+          target: 'http://127.0.0.1:8000',
+          changeOrigin: false,
+        },
+        '/media': {
+          target: 'http://127.0.0.1:8001',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/media/, ''),
+        },
+      },
+    },
+
     build: {
-      // El manifiesto lo lee api/index.php para localizar el bundle en vez de
+      // El manifiesto lo lee api/site.php para localizar el bundle en vez de
       // tener el hash escrito a mano en el HTML.
       manifest: true,
       rollupOptions: {
@@ -104,15 +116,5 @@ export default defineConfig(({ mode }) => {
       },
     },
 
-    define: {
-      // Se mantiene por compatibilidad con Menu.jsx y por si algún
-      // componente lee import.meta.env directamente.
-      'import.meta.env.VITE_SITE_NAME': JSON.stringify(site.nombre),
-      'import.meta.env.VITE_SITE_TITLE': JSON.stringify(site.titulo),
-      'import.meta.env.VITE_SITE_DESCRIPTION': JSON.stringify(site.descripcion),
-      'import.meta.env.VITE_SITE_URL': JSON.stringify(site.url),
-      'import.meta.env.VITE_SITE_TWITTER': JSON.stringify(site.twitter),
-      'import.meta.env.VITE_SITE_KEYWORDS': JSON.stringify(site.keywords),
-    },
   }
 })
