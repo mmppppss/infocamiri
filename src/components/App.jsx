@@ -25,7 +25,9 @@ export default class App extends Component {
 
 		// En pantallas grandes el panel arranca abierto: es barra lateral y
 		// desplaza el contenido. El mismo breakpoint que usa panel.css.
-		if (window.innerWidth >= 1200) this.togglePanel();
+		// Se usa setPanel(true) y no togglePanel(): en StrictMode el ciclo de
+		// montaje se repite y un toggle dejaría el panel cerrado.
+		if (window.innerWidth >= 1200) this.setPanel(true);
 	}
 
 	componentWillUnmount() {
@@ -36,19 +38,26 @@ export default class App extends Component {
 		this.setState({ route: getRoute() });
 	}
 
-	togglePanel() {
+	/** Abre o cierra el panel de forma idempotente (sin alternar dos veces). */
+	setPanel(abierto) {
 		const main = document.getElementById('main');
 		const panel = document.querySelector('.panel');
 		const more = document.querySelector('.more');
 		const bvoid = document.querySelector('.void');
 		if (!panel || !more || !bvoid) return;
 
-		const abierto = panel.classList.toggle('panelOpen');
+		panel.classList.toggle('panelOpen', abierto);
 		// En pantallas grandes este mismo estado añade el padding que
 		// desplaza el contenido (ver panel.css): el panel empuja, no tapa.
 		if (main) main.classList.toggle('panel-abierto', abierto);
 		bvoid.style.display = abierto ? 'block' : 'none';
 		more.classList.toggle('open', abierto);
+	}
+
+	togglePanel() {
+		const panel = document.querySelector('.panel');
+		if (!panel) return;
+		this.setPanel(!panel.classList.contains('panelOpen'));
 	}
 
 	content() {

@@ -1,17 +1,25 @@
 import useFetch from '../utils/useFetch';
-import './card.css'
+import SafeImage from '../utils/SafeImage';
+import { normalizeArticles } from '../../api';
+import './card.css';
 
 /**
  * Artículos relacionados.
  *
- * Antes el backend buscaba con cuatro LIKE '%titulo%' (full table scan) y
- * limitaba a 4, pero el frontend hacía `.slice(0, limit)` sobre datos que a
- * veces venían ya recortados o vacíos. Ahora el backend decide el límite y el
- * frontend solo recorta por seguridad.
+ * El API v1 no tiene un endpoint dedicado de relacionados: se piden los
+ * últimos de la misma categoría (o los últimos de la ciudad en la portada) y
+ * se excluye el artículo actual. El mark-up y los estilos no cambian.
  */
-export default function Rel({ limit = 10, enlace = null }) {
-	const endpoint = enlace ? `art/rel/${enlace}` : 'arts';
-	const { data, error, loading } = useFetch(endpoint);
+export default function Rel({ limit = 10, enlace = null, categoria = '' }) {
+	const params = { per_page: limit + (enlace ? 1 : 0) };
+	if (categoria) params.categoria = categoria;
+
+	const { data, error, loading } = useFetch(
+		'/articles',
+		'GET',
+		params,
+		{ transform: normalizeArticles }
+	);
 
 	if (loading) return <p>Cargando…</p>;
 	if (error || !Array.isArray(data) || data.length === 0) return null;
@@ -29,8 +37,8 @@ export default function Rel({ limit = 10, enlace = null }) {
 					<div key={k.enlace} className="relatedCard">
 						<a href={`/${k.enlace}`} className="card-link">
 							{k.img ? (
-								<img
-									src={`/${k.img}`}
+								<SafeImage
+									src={k.img}
 									alt={k.titulo}
 									loading="lazy"
 									width="400"

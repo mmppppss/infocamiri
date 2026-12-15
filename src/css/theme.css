@@ -62,6 +62,10 @@
 	--accent: #0284c7;
 	--accent-2: #0ea5e9;
 	--accent-cool: #38bdf8;
+	/* Color de texto sobre el acento. El JS del sitio lo recalcula por
+	   ciudad (un secundario amarillo claro necesita texto oscuro). */
+	--on-accent: #ffffff;
+	--on-accent-2: #ffffff;
 	--destructive: #dc2626;
 
 	/* Bordes / focus */

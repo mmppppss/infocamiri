@@ -4,8 +4,8 @@
  * ESTE COMPONENTE ESTÁ INACTIVO a propósito, y no debe reactivarse tal cual.
  *
  * Motivo: las etiquetas <title>, Open Graph y Twitter Card las genera
- * api/index.php en el servidor, con datos reales del artículo. Este
- * componente:
+ * api/site.php en el servidor, con datos reales de la ciudad y del
+ * artículo. Este componente:
  *   - exige montar un <HelmetProvider> en main.jsx, que estaba comentado
  *   - solo funciona tras la hidratación, cuando un crawler ya ha leído el
  *     HTML: Google no lo ejecutaría

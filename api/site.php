@@ -123,6 +123,15 @@ function theme_readable(array $rgb): array
     return $out;
 }
 
+/** @param array{0:int,1:int,2:int} $rgb */
+function theme_on_color(array $rgb): string
+{
+    $l = theme_luminance($rgb);
+    $dark = ($l + 0.05) / 0.05;
+    $light = 1.05 / ($l + 0.05);
+    return $dark >= $light ? '#0b0b0b' : '#ffffff';
+}
+
 /** @param array{0:int,1:int,2:int} $primary @param array{0:int,1:int,2:int} $secondary */
 function theme_texture(array $primary, array $secondary): string
 {
@@ -171,8 +180,8 @@ function theme_css(string $primaryHex, string $secondaryHex): string
         '--bg-soft' => theme_rgb_hex(theme_mix($primary, $white, 0.92)),
         '--bg-deeper' => theme_rgb_hex(theme_mix($primary, $white, 0.84)),
         '--bg-texture' => theme_texture($primary, $secondary),
-        '--on-accent' => theme_luminance($accent) > 0.55 ? '#0b0b0b' : '#ffffff',
-        '--on-accent-2' => theme_luminance($accent2) > 0.55 ? '#0b0b0b' : '#ffffff',
+        '--on-accent' => theme_on_color($accent),
+        '--on-accent-2' => theme_on_color($accent2),
     ];
 
     $css = ':root{';

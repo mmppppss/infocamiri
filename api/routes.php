@@ -68,5 +68,6 @@ return [
     new Route('PATCH', '/api/v1/admin/users/{id}', [UserController::class, 'update'], true, true, false, 'Actualiza usuario (admin).'),
 
     // Admin - Uploads
+    new Route('GET', '/api/v1/admin/uploads', [UploadController::class, 'index'], true, false, false, 'Lista imágenes subidas (scoped por ciudad).', ['ciudad_id']),
     new Route('POST', '/api/v1/admin/uploads', [UploadController::class, 'store'], true, false, false, 'Sube imagen (WebP).'),
 ];

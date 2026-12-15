@@ -71,7 +71,7 @@ select:focus {
 
 button, input[type=submit] {
 	background-color: var(--accent-2);
-	color: var(--bg);
+	color: var(--on-accent-2, #fff);
 	border: 1px solid var(--accent-2);
 	border-radius: var(--radius-sm);
 	padding: 0.5rem 1rem;
@@ -83,6 +83,7 @@ button, input[type=submit] {
 button:hover, input[type=submit]:hover {
 	background: var(--accent);
 	border-color: var(--accent);
+	color: var(--on-accent, #fff);
 	transform: translateY(-1px);
 	box-shadow: var(--shadow-sm);
 }
@@ -203,7 +204,7 @@ form > input {
 .share-link {
 	display: inline-block;
 	background-color: var(--accent);
-	color: var(--bg);
+	color: var(--on-accent, #fff);
 	padding: 7px 20px;
 	border-radius: var(--radius-sm);
 	text-align: center;
@@ -217,8 +218,8 @@ form > input {
 .share-link:hover {
 	background-color: var(--accent-2);
 	/* `a:hover` (0,1,1) gana a `.share-link` (0,1,0): sin esto el texto del
-	   enlace se pintaba del mismo naranja que el fondo y desaparecía. */
-	color: var(--bg);
+	   enlace se pintaba del mismo color que el fondo y desaparecía. */
+	color: var(--on-accent-2, #fff);
 	transform: translateY(-3px);
 }
 

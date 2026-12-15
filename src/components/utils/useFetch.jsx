@@ -1,50 +1,46 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-
-const apiUrl = import.meta.env.VITE_APP_API_URL;
+import { apiRequest } from '../../api';
 
 /**
- * Hook de fetch con cancelación, reintento y deduplicación.
+ * Hook de fetch del API v1 con cancelación, reintento y deduplicación.
  *
- * Antes:
- *   - `params` iba en el array de dependencias. Si quien lo llama le pasa un
- *     objeto literal, es una referencia nueva en cada render y la petición se
- *     repite en bucle.
- *   - no había AbortController: cambiar de ruta dejaba peticiones colgando que
- *     podían escribir en el estado del componente ya desmontado.
- *   - `connected` se declaraba y nunca se usaba.
+ * - `endpoint` es una ruta relativa a /api/v1 (`/articles`, `/site`…).
+ * - `params` se envía como query en GET; en el resto de métodos, como cuerpo.
+ * - `options.transform` normaliza la respuesta antes de guardarla.
+ *
+ * Solo se reintentan errores de red y 5xx: reintentar un 404 o un 422 no
+ * arregla nada y retrasa el mensaje de error.
  */
-export default function useFetch(url, method = 'GET', params = null, options = {}) {
-	const { retries = 1, enabled = true } = options;
+export default function useFetch(endpoint, method = 'GET', params = null, options = {}) {
+	const { retries = 1, enabled = true, transform = null } = options;
 
 	const [data, setData] = useState(null);
+	const [meta, setMeta] = useState(null);
 	const [error, setError] = useState(null);
 	const [loading, setLoading] = useState(enabled);
 
-	// Serializa params para compararlo por valor y no por referencia
+	// Serializa params para compararlo por valor y no por referencia: un objeto
+	// literal en el render no debe relanzar la petición en bucle.
 	const paramsKey = params ? JSON.stringify(params) : '';
 	const controllerRef = useRef(null);
 
-	const doFetch = useCallback(async (signal, attempt) => {
-		const options_ = {
+	const doFetch = useCallback(async (signal) => {
+		const parsedParams = paramsKey ? JSON.parse(paramsKey) : null;
+		const isGet = method.toUpperCase() === 'GET';
+
+		const json = await apiRequest(endpoint, {
 			method,
 			signal,
-			headers: { 'Content-Type': 'application/json' },
+			query: isGet ? parsedParams : null,
+			body: isGet ? null : parsedParams,
+		});
+
+		const raw = json && typeof json === 'object' && 'data' in json ? json.data : json;
+		return {
+			data: transform ? transform(raw) : raw,
+			meta: json?.meta ?? null,
 		};
-
-		if (params && method !== 'GET') {
-			options_.body = JSON.stringify(params);
-		}
-
-		const response = await fetch(`${apiUrl}/${url}`, options_);
-
-		if (!response.ok) {
-			throw new Error(response.statusText || `HTTP ${response.status}`);
-		}
-
-		// 204 y similares no tienen cuerpo
-		const text = await response.text();
-		return text ? JSON.parse(text) : null;
-	}, [url, method, paramsKey]);
+	}, [endpoint, method, paramsKey, transform]);
 
 	useEffect(() => {
 		if (!enabled) {
@@ -64,18 +60,25 @@ export default function useFetch(url, method = 'GET', params = null, options = {
 
 			for (let attempt = 0; attempt <= retries; attempt++) {
 				try {
-					const json = await doFetch(controller.signal, attempt);
-					if (!cancelado) setData(json);
+					const result = await doFetch(controller.signal);
+					if (!cancelado) {
+						setData(result.data);
+						setMeta(result.meta);
+					}
 					break;
 				} catch (err) {
 					if (err.name === 'AbortError' || cancelado) return;
 
-					if (attempt === retries) {
-						setError(err.message);
-					} else {
-						// backoff corto antes de reintentar
-						await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+					const retriable = !err.status || err.status >= 500 || err.status === 429;
+					if (attempt === retries || !retriable) {
+						setData(null);
+						setMeta(null);
+						setError(err);
+						break;
 					}
+
+					// backoff corto antes de reintentar
+					await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
 				}
 			}
 
@@ -88,7 +91,7 @@ export default function useFetch(url, method = 'GET', params = null, options = {
 			cancelado = true;
 			controller.abort();
 		};
-	}, [url, method, paramsKey, retries, enabled, doFetch]);
+	}, [endpoint, method, paramsKey, retries, enabled, doFetch]);
 
-	return { data, error, loading };
+	return { data, meta, error, loading };
 }

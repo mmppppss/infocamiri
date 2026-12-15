@@ -13,6 +13,54 @@ use App\Repositories\CityRepository;
 
 final class UploadController
 {
+    /**
+     * Lista las imágenes subidas de una ciudad para reutilizarlas al editar
+     * artículos. El admin puede pedir otra ciudad con ?ciudad_id=…; un editor
+     * solo ve la suya. Sin ciudad se usa la carpeta nacional.
+     */
+    public function index(Request $request): void
+    {
+        $user = Auth::require();
+        $citySlug = $this->resolveCitySlug($user, $request->query('ciudad_id'));
+
+        $mediaBase = $this->mediaBasePath();
+        $dir = $mediaBase . DIRECTORY_SEPARATOR . $citySlug;
+        $publicBase = rtrim(Config::get('MEDIA_URL', '/media'), '/');
+        $items = [];
+
+        if (is_dir($dir)) {
+            $names = @scandir($dir);
+            if (is_array($names)) {
+                foreach ($names as $name) {
+                    if ($name === '.' || $name === '..') {
+                        continue;
+                    }
+                    if (preg_match('/\.(?:webp|jpe?g|png|gif)$/i', $name) !== 1) {
+                        continue;
+                    }
+                    $full = $dir . DIRECTORY_SEPARATOR . $name;
+                    if (!is_file($full)) {
+                        continue;
+                    }
+                    $items[] = [
+                        'path' => $this->publicPath($publicBase . '/' . $citySlug . '/' . $name),
+                        'url' => $publicBase . '/' . $citySlug . '/' . $name,
+                        'name' => $name,
+                        'size' => (int) (filesize($full) ?: 0),
+                        'modified_at' => gmdate('c', filemtime($full) ?: time()),
+                    ];
+                }
+            }
+        }
+
+        usort(
+            $items,
+            static fn (array $a, array $b): int => strcmp((string) $b['modified_at'], (string) $a['modified_at'])
+        );
+
+        Response::json(['data' => array_slice($items, 0, 200)], 200, ['Cache-Control' => 'no-store']);
+    }
+
     public function store(Request $request): void
     {
         $user = Auth::require();
@@ -53,7 +101,10 @@ final class UploadController
             throw new HttpException(422, 'VALIDATION_ERROR', 'Datos inválidos.', ['file' => 'El archivo no es una imagen válida.']);
         }
 
-        $citySlug = $this->resolveCitySlug($user);
+        $requestedCity = isset($_POST['ciudad_id']) && is_scalar($_POST['ciudad_id'])
+            ? (string) $_POST['ciudad_id']
+            : null;
+        $citySlug = $this->resolveCitySlug($user, $requestedCity);
         $mediaBase = $this->mediaBasePath();
         $targetDir = $mediaBase . DIRECTORY_SEPARATOR . $citySlug;
         if (!is_dir($targetDir) && !mkdir($targetDir, 0775, true) && !is_dir($targetDir)) {
@@ -71,7 +122,7 @@ final class UploadController
 
         Response::json([
             'data' => [
-                'path' => ltrim($urlPath, '/'),
+                'path' => $this->publicPath($urlPath),
                 'url' => $urlPath,
                 'ciudad' => $citySlug,
             ],
@@ -79,12 +130,20 @@ final class UploadController
     }
 
     /**
+     * Ruta interna (`media/ciudad/archivo.webp`) o URL absoluta si MEDIA_URL
+     * ya es un dominio externo. Nunca se recorta el esquema `https://`.
+     */
+    private function publicPath(string $urlPath): string
+    {
+        return preg_match('#^https?://#i', $urlPath) === 1 ? $urlPath : ltrim($urlPath, '/');
+    }
+
+    /**
      * @param array<string, mixed> $user
      */
-    private function resolveCitySlug(array $user): string
+    private function resolveCitySlug(array $user, ?string $requested = null): string
     {
         if ($user['rol'] === 'admin') {
-            $requested = $_POST['ciudad_id'] ?? null;
             if ($requested !== null && $requested !== '') {
                 if (filter_var($requested, FILTER_VALIDATE_INT) === false) {
                     throw new HttpException(422, 'VALIDATION_ERROR', 'Datos inválidos.', ['ciudad_id' => 'Ciudad inválida.']);

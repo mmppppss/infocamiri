@@ -1,68 +1,108 @@
-import { useState, useEffect } from 'preact/hooks';
-import './app.css';
-import Login from './components/login';
-import Dashboard from './components/Dashboard';
+import LoginPage from './components/LoginPage'
+import Layout from './components/Layout'
+import { Button, PageHeader, Spinner, ToastProvider } from './components/ui'
+import { AuthProvider, useAuth } from './lib/auth'
+import { navigate, RouterProvider, useRoute } from './lib/router'
+import DashboardPage from './pages/DashboardPage'
+import ArticleListPage from './pages/ArticleListPage'
+import ArticleFormPage from './pages/ArticleFormPage'
+import AdListPage from './pages/AdListPage'
+import AdFormPage from './pages/AdFormPage'
+import CategoriesPage from './pages/CategoriesPage'
+import CitiesPage from './pages/CitiesPage'
+import UsersPage from './pages/UsersPage'
 
-const api = import.meta.env.VITE_APP_API_URL;
+function Splash() {
+  return (
+    <div class="flex min-h-screen items-center justify-center gap-2 bg-gray-950 text-sm text-gray-500">
+      <Spinner /> Cargando panel…
+    </div>
+  )
+}
 
-/**
- * Raíz del panel.
- *
- * Antes solo comprobaba `res.ok` en /is-auth e ignoraba el cuerpo de la
- * respuesta: un 401 con la sesión caducada se interpretaba como autenticado,
- * y el panel entraba sin sesión y fallaba al guardar cualquier cosa.
- */
+function NotFound() {
+  return (
+    <div class="space-y-4">
+      <PageHeader title="Página no encontrada" />
+      <p class="text-sm text-gray-400">La dirección no corresponde a ninguna sección del panel.</p>
+      <Button onClick={() => navigate('/')}>Ir al resumen</Button>
+    </div>
+  )
+}
+
+function AccessDenied() {
+  return (
+    <div class="space-y-4">
+      <PageHeader title="Sin acceso" />
+      <p class="text-sm text-gray-400">
+        Esta sección solo está disponible para administradores.
+      </p>
+      <Button onClick={() => navigate('/')}>Ir al resumen</Button>
+    </div>
+  )
+}
+
+function PageRoutes() {
+  const { isAdmin } = useAuth()
+  const { path } = useRoute()
+  const segments = path.split('/').filter(Boolean)
+
+  if (segments.length === 0) {
+    return <DashboardPage />
+  }
+
+  const [section, second] = segments
+
+  if (section === 'articulos') {
+    if (!second) return <ArticleListPage />
+    if (second === 'nuevo') return <ArticleFormPage />
+    if (/^\d+$/.test(second)) return <ArticleFormPage id={second} />
+    return <NotFound />
+  }
+
+  if (section === 'anuncios') {
+    if (!second) return <AdListPage />
+    if (second === 'nuevo') return <AdFormPage />
+    if (/^\d+$/.test(second)) return <AdFormPage id={second} />
+    return <NotFound />
+  }
+
+  if (section === 'categorias') {
+    return isAdmin ? <CategoriesPage /> : <AccessDenied />
+  }
+
+  if (section === 'ciudades') {
+    return isAdmin ? <CitiesPage /> : <AccessDenied />
+  }
+
+  if (section === 'usuarios') {
+    return isAdmin ? <UsersPage /> : <AccessDenied />
+  }
+
+  return <NotFound />
+}
+
+function Shell() {
+  const { user, loading } = useAuth()
+
+  if (loading) return <Splash />
+  if (!user) return <LoginPage />
+
+  return (
+    <Layout>
+      <PageRoutes />
+    </Layout>
+  )
+}
+
 export function App() {
-	const [auth, setAuth] = useState(null);
-
-	useEffect(() => {
-		let cancelado = false;
-
-		const checkAuth = async () => {
-			try {
-				const res = await fetch(`${api}/is-auth`, {
-					method: 'GET',
-					credentials: 'include',
-				});
-
-				const data = await res.json().catch(() => ({}));
-
-				if (!cancelado) {
-					setAuth(res.ok && data.status === 'ok');
-				}
-			} catch (err) {
-				console.error('Error al verificar autenticación', err);
-				if (!cancelado) setAuth(false);
-			}
-		};
-
-		checkAuth();
-		return () => { cancelado = true };
-	}, []);
-
-	const logout = async () => {
-		try {
-			await fetch(`${api}/logout`, {
-				method: 'POST',
-				credentials: 'include',
-			});
-		} catch (err) {
-			console.error(err);
-		}
-		setAuth(false);
-	};
-
-	if (auth === null) {
-		return (
-			<div className="min-h-screen bg-gray-900 flex items-center justify-center">
-				<p className="text-gray-400">Verificando autenticación…</p>
-			</div>
-		);
-	}
-
-	if (!auth) {
-		return <Login onSuccess={() => setAuth(true)} />;
-	}
-
-	return <Dashboard onLogout={logout} />;
+  return (
+    <AuthProvider>
+      <ToastProvider>
+        <RouterProvider>
+          <Shell />
+        </RouterProvider>
+      </ToastProvider>
+    </AuthProvider>
+  )
 }

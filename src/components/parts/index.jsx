@@ -2,8 +2,8 @@ export {default as Ad} from './Ad'
 export {default as Comment} from './Comment'
 export {default as CommentForm} from './CommentForm'
 export {default as Footer} from './Footer'
-// Head queda desactivado: el SEO lo genera api/index.php con datos reales del
-// servidor. Ver src/components/parts/Head.jsx.
+// Head queda desactivado: el SEO lo genera api/site.php en el servidor con
+// datos reales de la ciudad y del artículo. Ver Head.jsx.
 export {default as Head} from './Head'
 export {default as Loader} from './Loader'
 export {default as Panel} from './Panel'

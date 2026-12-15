@@ -1,18 +1,14 @@
 import { useState } from 'react';
-
-const api = import.meta.env.VITE_APP_API_URL;
+import { postComment } from '../../api';
 
 /**
  * Formulario de comentarios.
  *
- * Antes, tras publicar, hacia `window.location.reload()`, lo que recarga toda
- * la pagina y pierde la posicion de scroll. Ahora el comentario se agrega al
- * estado local del padre.
- *
- * Los comentarios nuevos se guardan con aprobado=0: se avisa al usuario de
- * que_passará por moderación en lugar de publicarlo al instante.
+ * Envía `autor_nombre` y `contenido` a `POST /articles/{slug}/comments`.
+ * El comentario se publica al instante (autoaprobado) y se añade al estado
+ * local del padre, sin recargar la página ni perder el scroll.
  */
-export default function CommentForm({ id, onCreated }) {
+export default function CommentForm({ slug, onCreated }) {
 	const [nombre, setNombre] = useState('');
 	const [comentario, setComentario] = useState('');
 	const [enviando, setEnviando] = useState(false);
@@ -28,24 +24,14 @@ export default function CommentForm({ id, onCreated }) {
 		setAviso(null);
 
 		try {
-			const response = await fetch(`${api}/art/comments/${id}`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					author: nombre.trim() || 'Anónimo',
-					content: comentario.trim(),
-				}),
+			const data = await postComment(slug, {
+				autor_nombre: nombre.trim() || 'Anónimo',
+				contenido: comentario.trim(),
 			});
-
-			const data = await response.json().catch(() => ({}));
-
-			if (!response.ok) {
-				throw new Error(data.message || 'No se pudo enviar el comentario');
-			}
 
 			setComentario('');
 			setNombre('');
-			setAviso(data.message || 'Comentario recibido');
+			setAviso('Comentario publicado');
 
 			if (onCreated) onCreated(data);
 		} catch (err) {
@@ -72,7 +58,7 @@ export default function CommentForm({ id, onCreated }) {
 						className="comment-name"
 						placeholder="Anónimo"
 						value={nombre}
-						onInput={(e) => setNombre(e.target.value)}
+						onChange={(e) => setNombre(e.target.value)}
 					/>
 				</div>
 
@@ -83,7 +69,7 @@ export default function CommentForm({ id, onCreated }) {
 						className="comment-input"
 						placeholder="Escribe tu comentario..."
 						value={comentario}
-						onInput={(e) => setComentario(e.target.value)}
+						onChange={(e) => setComentario(e.target.value)}
 						required
 					/>
 				</div>

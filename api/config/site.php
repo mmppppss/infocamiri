@@ -4,13 +4,11 @@ declare(strict_types=1);
 /**
  * Lectura de site.config.json, la única fuente de identidad del sitio.
  *
- * Antes, el nombre, el título y las keywords estaban duplicados en
- * src/config.json, .env (VITE_SITE_*), api/.env (SITE_*) y como literales en
- * el PHP. Cuatro sitios que se desincronizaban: el SEO llegaba a publicar
- * "infocamiri Blog" con URLs de infocamiri.rf.gd mientras la app mostraba otra cosa.
- *
+ * Antes la identidad estaba duplicada en varios archivos (un config del
+ * frontend, variables de entorno y literales en PHP) que se desincronizaban.
  * Ahora hay un único archivo (site.config.json en la raíz del proyecto), que
- * leen tanto el frontend como el PHP.
+ * leen tanto el frontend como el PHP. La identidad por ciudad sale de la
+ * tabla `ciudades` y esta configuración queda como plantilla y reserva.
  */
 final class Site
 {

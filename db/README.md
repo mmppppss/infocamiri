@@ -96,10 +96,9 @@ son.
 mayúsculas o espacios se reescriben. Si tenías `/Camiri-Fiestas`, pasa a ser
 `camiri-fiestas`.
 
-**Los comentarios nuevos ahora requieren moderación.** Entra con
-`aprobado = 0` y no aparece en el sitio hasta que lo apruebes desde el panel.
-Sin el campo `aprobado` el endpoint era un formulario abierto: cualquiera
-podía escribir en cualquier artículo.
+**Los comentarios nuevos se publican autoaprobados.** El campo `aprobado`
+existe en el esquema, pero el API v1 inserta con `aprobado = 1` y los muestra
+al instante; el límite de frecuencia por IP se mantiene para frenar spam.
 
 **Los artículos borrados ya no se borran.** El panel marca `deleted_at` en
 lugar de hacer `DELETE`. Los datos se pueden recuperar desde la base de datos.

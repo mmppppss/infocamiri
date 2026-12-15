@@ -22,7 +22,12 @@ cp .env.example .env
 
 # 3) Levantar servidor
 php -S 127.0.0.1:8000 -t public public/index.php
+
+# 4) En otra terminal, servir las imágenes subidas (para el sitio en desarrollo)
+php -S 127.0.0.1:8001 -t ../media
 ```
+
+El sitio público (Vite) proxya `/api` al puerto 8000 y `/media` al 8001.
 
 ## Documentación
 
@@ -44,6 +49,16 @@ curl -H "Host: robore.localhost" http://127.0.0.1:8000/api/v1/site
 
 # Artículos públicos (ciudad + nacionales)
 curl -H "Host: camiri.localhost" http://127.0.0.1:8000/api/v1/articles
+
+# Imágenes subidas de una ciudad (requiere sesión de admin)
+curl -b cookies.txt "http://127.0.0.1:8000/api/v1/admin/uploads?ciudad_id=1"
+
+# Comentarios de un artículo (GET) y publicación (POST, autoaprobado)
+curl -H "Host: camiri.localhost" http://127.0.0.1:8000/api/v1/articles/{slug}/comments
+curl -H "Host: camiri.localhost" -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"autor_nombre":"Lector","contenido":"Buen reportaje"}' \
+  http://127.0.0.1:8000/api/v1/articles/{slug}/comments
 
 # Login
 curl -i -c cookies.txt -X POST http://127.0.0.1:8000/api/v1/login \

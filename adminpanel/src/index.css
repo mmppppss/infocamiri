@@ -1,21 +1,16 @@
 @import "tailwindcss";
 
-/*
-  Fondo oscuro fijo. Antes el tema venia de `color-scheme: light dark` mas un
-  bloque `@media (prefers-color-scheme: light)`, de modo que el panel se
-  renderizaba con textos claros sobre fondo blanco en cualquier navegador
-  claro, y los formularios resultaban casi ilegibles.
-*/
 :root {
   color-scheme: dark;
-
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
 
-  background-color: #111827;
-  color: #e5e7eb;
+html,
+body {
+  background-color: #030712;
 }
 
 body {
@@ -28,67 +23,139 @@ body {
   min-height: 100vh;
 }
 
-h1 {
-  font-size: 1.5rem;
-  line-height: 1.2;
-  font-weight: 600;
+::selection {
+  background-color: #075985;
+  color: #f0f9ff;
 }
 
-/* ── Controles de formulario ────────────────────────────────────────────── */
-input,
-textarea,
-select {
-  background-color: #1f2937;
-  border: 1px solid #374151;
-  border-radius: 0.375rem;
-  padding: 0.5rem 0.75rem;
-  color: #f3f4f6;
-  font: inherit;
-}
+/* ── Vista previa Markdown ─────────────────────────────────────────────── */
 
-input::placeholder,
-textarea::placeholder {
-  color: #6b7280;
-}
-
-input:focus,
-textarea:focus,
-select:focus {
-  outline: 2px solid #3b82f6;
-  outline-offset: 1px;
-  border-color: #3b82f6;
-}
-
-input[type="checkbox"] {
-  accent-color: #3b82f6;
-}
-
-input[type="file"] {
-  background-color: #1f2937;
-  color: #f3f4f6;
-}
-
-a {
-  color: #60a5fa;
-}
-
-button {
-  font-family: inherit;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-button:focus-visible {
-  outline: 2px solid #60a5fa;
-  outline-offset: 2px;
-}
-
-button:disabled {
-  cursor: not-allowed;
-}
-
-/* El markdown del panel se lee sobre fondo blanco (tarjeta .markdown-body) */
 .markdown-body {
-  background: #ffffff;
-  color: #1a1a1a;
+  color: #d1d5db;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.markdown-body > :first-child {
+  margin-top: 0;
+}
+
+.markdown-body > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  color: #f3f4f6;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 1.4em 0 0.6em;
+}
+
+.markdown-body h1 {
+  font-size: 1.5rem;
+}
+
+.markdown-body h2 {
+  font-size: 1.25rem;
+  border-bottom: 1px solid #1f2937;
+  padding-bottom: 0.25em;
+}
+
+.markdown-body h3 {
+  font-size: 1.1rem;
+}
+
+.markdown-body p {
+  margin: 0.8em 0;
+}
+
+.markdown-body a {
+  color: #38bdf8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.markdown-body a:hover {
+  color: #7dd3fc;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  margin: 0.8em 0;
+  padding-left: 1.4em;
+}
+
+.markdown-body ul {
+  list-style: disc;
+}
+
+.markdown-body ol {
+  list-style: decimal;
+}
+
+.markdown-body li {
+  margin: 0.25em 0;
+}
+
+.markdown-body blockquote {
+  border-left: 3px solid #0ea5e9;
+  background: #111827;
+  color: #9ca3af;
+  margin: 1em 0;
+  padding: 0.35em 1em;
+}
+
+.markdown-body code {
+  background: #1f2937;
+  border-radius: 0.3rem;
+  padding: 0.1em 0.35em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.markdown-body pre {
+  background: #0b1220;
+  border: 1px solid #1f2937;
+  border-radius: 0.5rem;
+  margin: 1em 0;
+  overflow-x: auto;
+  padding: 1em;
+}
+
+.markdown-body pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.markdown-body img {
+  border-radius: 0.5rem;
+  margin: 1em 0;
+  max-width: 100%;
+}
+
+.markdown-body hr {
+  border-color: #1f2937;
+  margin: 1.5em 0;
+}
+
+.markdown-body table {
+  border-collapse: collapse;
+  font-size: 0.9em;
+  margin: 1em 0;
+  width: 100%;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid #374151;
+  padding: 0.4em 0.6em;
+  text-align: left;
+}
+
+.markdown-body th {
+  background: #111827;
 }

@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import useFetch from '../utils/useFetch';
+import { normalizeArticles } from '../../api';
 import Search from './Search';
 import { useSite } from '../utils/site';
 import './css/panel.css';
@@ -6,61 +7,43 @@ import './css/panel.css';
 /**
  * Panel lateral con el árbol de artículos agrupados por categoría.
  *
- * Antes hacía fetch(`${api}/arts`) y agrupaba en el navegador: la barra
- * lateral descargaba el listado completo solo para pintar títulos. Ahora pide
- * /arts/grouped, que devuelve categoría y total.
+ * Antes pedía `/arts` y `/arts/grouped`. Con el API v1 se usan `/categories`
+ * (categoría + total en la ciudad) y `/articles` (listado para el árbol y la
+ * búsqueda). El mark-up y los estilos son los mismos.
  */
 export default function Panel() {
 	const site = useSite();
 
-	const [list, setList] = useState([]);
-	const [grupos, setGrupos] = useState([]);
+	const { data: categories } = useFetch('/categories');
+	const { data: articles } = useFetch(
+		'/articles',
+		'GET',
+		{ per_page: 50 },
+		{ transform: normalizeArticles }
+	);
 
-	useEffect(() => {
-		(async () => {
-			try {
-				const res = await fetch(`${import.meta.env.VITE_APP_API_URL}/arts`);
-				if (!res.ok) throw new Error('Error');
-				const data = await res.json();
-				setList(Array.isArray(data) ? data : []);
-			} catch (error) {
-				console.error('Ha ocurrido un error:', error);
-			}
-		})();
-	}, []);
-
-	useEffect(() => {
-		(async () => {
-			try {
-				const res = await fetch(`${import.meta.env.VITE_APP_API_URL}/arts/grouped`);
-				if (!res.ok) return;
-				const data = await res.json();
-				setGrupos(Array.isArray(data) ? data : []);
-			} catch (error) {
-				console.error('Ha ocurrido un error:', error);
-			}
-		})();
-	}, []);
+	const list = Array.isArray(articles) ? articles : [];
+	const grupos = Array.isArray(categories) ? categories : [];
 
 	function toggleTree(e) {
 		e.currentTarget.parentElement?.querySelector('ul')?.classList.toggle('collapsed');
 	}
 
 	function groupArticlesByCategory() {
-		// Normaliza para que 'otros' y 'Otro' caigan en el mismo grupo: la
-		// tabla usaba minúscula y el panel enviaba mayúscula, y salían dos
-		// grupos con el mismo contenido.
+		// Normaliza para que 'otros' y 'Otro' caigan en el mismo grupo.
 		const norm = (c) => (c || 'Otro').trim();
-
 		const byCategory = new Map();
 
-		grupos.forEach((g) => byCategory.set(norm(g.categoria), 0));
+		// Los totales vienen del API (cuentan todos los publicados, no solo los
+		// 50 cargados para el árbol).
+		grupos.forEach((g) => byCategory.set(norm(g.nombre), Number(g.total) || 0));
 		list.forEach((art) => {
 			const cat = norm(art.categoria);
-			byCategory.set(cat, (byCategory.get(cat) || 0) + 1);
+			if (!byCategory.has(cat)) byCategory.set(cat, 0);
 		});
 
 		return Array.from(byCategory.entries())
+			.filter(([, total]) => total > 0 || grupos.length === 0)
 			.sort((a, b) => a[0].localeCompare(b[0], 'es'))
 			.map(([categoria, total]) => {
 				const arts = list.filter((art) => norm(art.categoria) === categoria);
@@ -143,14 +126,14 @@ function IconGitHub() {
 function IconFacebook() {
 	return (
 		<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-			<path d="M13.5 21.95v-8.21h2.76l.41-3.2h-3.17V8.26c0-.93.26-1.56 1.59-1.56h1.69V3.85a22.4 22.4 0 0 0-2.47-.13c-2.44 0-4.11 1.49-4.11 4.22v2.6H7.5v3.2h2.7v8.21h3.3z" />
+			<path d="M13.5 21.95v-8.21h2.76l.41-3.2h-3.17V8.26c0-.93.26-1.56 1.59-1.56h1.69V3.85a22.4 22.4 0 00-2.47-.13c-2.44 0-4.11 1.49-4.11 4.22v2.6H7.5v3.2h2.7v8.21h3.3z" />
 		</svg>
 	);
 }
 
 function IconInstagram() {
 	return (
-		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
 			<rect x="2" y="2" width="20" height="20" rx="5" />
 			<circle cx="12" cy="12" r="4" />
 			<circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />

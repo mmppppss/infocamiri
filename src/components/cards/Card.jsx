@@ -1,33 +1,48 @@
 import useFetch from '../utils/useFetch';
+import SafeImage from '../utils/SafeImage';
+import { normalizeArticles } from '../../api';
 import { formatDate } from '../utils/date';
 import './card.css';
 
+/**
+ * Noticia principal de la portada.
+ *
+ * Antes pedía `/last`, un endpoint que ya no existe. Con el API v1 se pide el
+ * primer artículo publicado (local + nacional) de la ciudad resuelta por Host.
+ */
 export default function Card() {
-	const { data, error, loading } = useFetch('last');
+	const { data, error, loading } = useFetch(
+		'/articles',
+		'GET',
+		{ per_page: 1 },
+		{ transform: normalizeArticles }
+	);
 
 	if (loading) return <p>Cargando…</p>;
-	if (error || !data || !data.enlace) {
+
+	const article = Array.isArray(data) ? data[0] : null;
+	if (error || !article || !article.enlace) {
 		return <p>No hay artículos publicados todavía.</p>;
 	}
 
 	return (
-		<a href={`/${data.enlace}`} className="noticia-principal-link">
+		<a href={`/${article.enlace}`} className="noticia-principal-link">
 			<article className="noticia-principal">
-				{data.img && (
-					<img
-						src={`/${data.img}`}
-						alt={data.titulo}
+				{article.img && (
+					<SafeImage
+						src={article.img}
+						alt={article.titulo}
 						width="1200"
 						height="675"
 						fetchPriority="high"
 					/>
 				)}
 				<div>
-					<h1>{data.titulo}</h1>
+					<h1>{article.titulo}</h1>
 					<p className="meta">
-						{formatDate(data.created_at || data.fecha)} • {data.categoria} • por {data.author}
+						{formatDate(article.fecha)} • {article.categoria} • por {article.autor}
 					</p>
-					{data.descripcion && <p className="des">{data.descripcion}</p>}
+					{article.descripcion && <p className="des">{article.descripcion}</p>}
 				</div>
 			</article>
 		</a>

@@ -1,25 +1,14 @@
 import useFetch from '../utils/useFetch';
+import SafeImage from '../utils/SafeImage';
+import { mediaUrl } from '../../api';
 import './css/ad.css';
 
 /**
  * Anuncio publicitario para el sitio público.
  *
- * El backend y el panel de anuncios ya existían, pero el sitio no los pintaba
- * en ninguna parte: estaba el endpoint `/ad/random/:ubicacion` sin ninguna
- * llamada desde el frontend. Este componente es el que lo usa.
- *
- * Props:
- *   ubicacion → 'header' | 'footer' | 'inline'
- *   className → clases extra para el contenedor
- *
- * 'sidebar' y 'popup' se retiraron: la barra lateral se comía el panel y la
- * ventana emergente no la pintaba ningún componente. El backend sigue
- * admitiéndolas para los anuncios antiguos, que se quedan en la BD sin
- * mostrarse.
- *
- * Si no hay ningún anuncio activo en esa ubicación, el backend responde
- * `null` y aquí no se renderiza nada: el hueco se queda limpio en lugar de
- * dejar un marco vacío.
+ * Usa `GET /api/v1/ads/random?location=…` (la ciudad la resuelve el Host).
+ * Si no hay ningún anuncio activo en esa ubicación, el API responde `null` y
+ * aquí no se renderiza nada: el hueco se queda limpio.
  *
  * La prioridad decide el formato (la elige el anunciante en el panel):
  *   1 → imagen grande + título y descripción
@@ -28,9 +17,9 @@ import './css/ad.css';
  */
 export default function Ad({ ubicacion, className = '' }) {
 	const { data, loading } = useFetch(
-		`ad/random/${encodeURIComponent(ubicacion)}`,
+		'/ads/random',
 		'GET',
-		null,
+		{ location: ubicacion },
 		{ retries: 0 }
 	);
 
@@ -41,11 +30,7 @@ export default function Ad({ ubicacion, className = '' }) {
 
 	const prioridad = Number(data.prioridad) || 2;
 	const enlace = data.enlace || '#';
-
-	// El panel guarda las rutas con barra inicial ("media/x.webp"); el sitio
-	// las sirve desde la raíz, así que hay que quitársela para no obtener
-	// "//media/x.webp".
-	const imagen = data.imagen ? `/${String(data.imagen).replace(/^\/+/, '')}` : null;
+	const imagen = mediaUrl(data.imagen);
 
 	const clases = ['ad', `ad-prio-${prioridad}`, className].filter(Boolean).join(' ');
 
@@ -66,7 +51,7 @@ export default function Ad({ ubicacion, className = '' }) {
 			) : (
 				<>
 					{imagen && (
-						<img
+						<SafeImage
 							className="ad-img"
 							src={imagen}
 							alt={data.titulo || ''}

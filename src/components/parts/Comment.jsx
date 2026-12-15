@@ -1,56 +1,56 @@
 import { useEffect, useState } from 'react';
+import { getComments } from '../../api';
+import { formatDate } from '../utils/date';
 import CommentForm from './CommentForm';
 import './css/comment.css';
 
-const api = import.meta.env.VITE_APP_API_URL;
-
 /**
- * Sección de comentarios.
+ * Sección de comentarios de un artículo.
  *
- * Antes delegaba la carga a useFetch y, al enviar un comentario, el formulario
- * hacia window.location.reload(). Ahora la carga es local para poder insertar
- * el comentario recién enviado sin recargar la página.
+ * El API v1 expone `GET /articles/{slug}/comments` y
+ * `POST /articles/{slug}/comments`. Los comentarios se autoaprueban por ahora,
+ * así que al enviar uno se inserta en la lista local sin recargar la página.
  */
-export default function Comment({ limit = 10, id }) {
+export default function Comment({ slug, limit = 10 }) {
 	const [comentarios, setComentarios] = useState([]);
 	const [cargando, setCargando] = useState(true);
 	const [error, setError] = useState(false);
 
 	useEffect(() => {
-		if (!id) {
+		if (!slug) {
 			setCargando(false);
 			return;
 		}
 
-		let cancelado = false;
+		const controller = new AbortController();
 
-		(async () => {
-			try {
-				const res = await fetch(`${api}/art/comments/${id}`);
-				if (!res.ok) throw new Error('Error al cargar comentarios');
-				const data = await res.json();
-				if (!cancelado) {
-					setComentarios(Array.isArray(data) ? data : []);
-					setError(false);
-				}
-			} catch (err) {
-				if (!cancelado) setError(true);
-			} finally {
-				if (!cancelado) setCargando(false);
-			}
-		})();
+		getComments(slug, controller.signal)
+			.then((data) => {
+				setComentarios(Array.isArray(data) ? data : []);
+				setError(false);
+			})
+			.catch((err) => {
+				if (err.name !== 'AbortError') setError(true);
+			})
+			.finally(() => {
+				if (!controller.signal.aborted) setCargando(false);
+			});
 
-		return () => { cancelado = true };
-	}, [id]);
+		return () => controller.abort();
+	}, [slug]);
+
+	const agregarComentario = (nuevo) => {
+		if (!nuevo) return;
+		setComentarios((prev) => [nuevo, ...prev]);
+	};
 
 	if (cargando) return <p>Cargando comentarios…</p>;
-	if (error) return null;
 
 	return (
 		<section className="comments">
 			<h2>Comentarios</h2>
 
-			{comentarios.length === 0 && (
+			{!error && comentarios.length === 0 && (
 				<p className="comments-empty">
 					Aún no hay comentarios. Sé el primero en participar.
 				</p>
@@ -59,11 +59,13 @@ export default function Comment({ limit = 10, id }) {
 			{comentarios.length > 0 && (
 				<div className="comments-cards">
 					{comentarios.slice(0, limit).map((comment) => (
-						<article key={comment.id ?? `${comment.autor}-${comment.contenido}`} className="comment-card">
+						<article key={comment.id} className="comment-card">
 							<header className="comment-card-header">
-								<h3>{comment.autor || 'Anonimo'}</h3>
+								<h3>{comment.autor_nombre || 'Anónimo'}</h3>
 								{comment.created_at && (
-									<time className="comment-date">{comment.created_at}</time>
+									<time className="comment-date" dateTime={comment.created_at}>
+										{formatDate(comment.created_at)}
+									</time>
 								)}
 							</header>
 
@@ -73,7 +75,7 @@ export default function Comment({ limit = 10, id }) {
 				</div>
 			)}
 
-			<CommentForm id={id} />
+			<CommentForm slug={slug} onCreated={agregarComentario} />
 		</section>
 	);
 }

@@ -4,11 +4,9 @@ import './css/search.css';
 /**
  * Búsqueda del panel lateral.
  *
- * Antes filtraba en un useEffect sobre `art.contenido`. Desde que /arts ya no
- * devuelve el cuerpo del artículo (solo el listado), ese campo ya no existe:
- * la búsqueda sobre el cuerpo era imposible sin descargarlo entero, por eso
- * ahora el servidor expone /art/search con índice FULLTEXT para quien necesite
- * buscar dentro del texto.
+ * Antes filtraba en un useEffect sobre `art.contenido`. El API v1 devuelve
+ * los listados sin el cuerpo del artículo, así que la búsqueda sobre el
+ * texto completo corresponde al servidor (`q` en /api/v1/articles).
  *
  * El filtrado aquí es sobre el listado ya cargado, así que es instantáneo y no
  * genera peticiones.

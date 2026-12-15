@@ -167,7 +167,7 @@
 .comment-submit {
 	padding: 0.55rem 1.1rem;
 	background-color: var(--accent-2);
-	color: var(--bg);
+	color: var(--on-accent-2, #fff);
 	border: none;
 	border-radius: var(--radius-sm);
 	cursor: pointer;
@@ -177,6 +177,7 @@
 
 .comment-submit:hover {
 	background-color: var(--accent);
+	color: var(--on-accent, #fff);
 	transform: translateY(-1px);
 }
 
